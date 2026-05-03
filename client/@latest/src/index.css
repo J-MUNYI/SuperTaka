@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: #f5f9ee;
+    color: #173404;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-brand-dark text-brand-pale font-medium text-sm px-4 py-2 rounded-lg border-none cursor-pointer transition-all duration-200 hover:bg-brand-light hover:scale-[1.02] active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply bg-transparent text-brand-light font-medium text-sm px-4 py-2 rounded-lg border border-brand-leaf cursor-pointer transition-all duration-200 hover:bg-brand-pale active:scale-[0.98];
+  }
+
+  .btn-accent {
+    @apply bg-brand-leaf text-brand-darkest font-medium text-sm px-4 py-2 rounded-lg border-none cursor-pointer transition-all duration-200 hover:bg-brand-mint active:scale-[0.98];
+  }
+
+  .card-base {
+    @apply bg-white border border-brand-mint rounded-xl p-4 transition-all duration-200 hover:border-brand-leaf hover:shadow-sm;
+  }
+
+  .tag {
+    @apply inline-flex items-center text-xs px-2 py-1 rounded-full cursor-pointer border border-transparent transition-colors duration-150;
+  }
+
+  .tag-active {
+    @apply bg-brand-dark text-brand-pale;
+  }
+
+  .input-base {
+    @apply w-full border border-brand-mint rounded-lg px-3 py-2 text-sm bg-white text-brand-dark outline-none focus:border-brand-leaf focus:ring-1 focus:ring-brand-leaf transition-colors duration-150 placeholder:text-brand-accent/60;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #EAF3DE;
+}
+::-webkit-scrollbar-thumb {
+  background: #97C459;
+  border-radius: 3px;
+}
+
+/* Radial orbital canvas */
+.orbital-container {
+  background: radial-gradient(ellipse at center, #0D2606 0%, #050d03 100%);
+}
