@@ -34,7 +34,7 @@
   }
 
   .card-base {
-    @apply bg-white border border-brand-mint rounded-xl p-4 transition-all duration-200 hover:border-brand-leaf hover:shadow-sm;
+    @apply bg-white border border-brand-mint rounded-lg p-4 transition-all duration-200 hover:border-brand-leaf hover:shadow-sm;
   }
 
   .tag {

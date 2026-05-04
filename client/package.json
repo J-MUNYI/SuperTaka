@@ -1,0 +1,10 @@
+{
+  "name": "supertaka-client-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix @latest run dev",
+    "build": "npm --prefix @latest run build",
+    "lint": "npm --prefix @latest run lint",
+    "preview": "npm --prefix @latest run preview"
+  }
+}
