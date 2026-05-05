@@ -1,6 +1,6 @@
-import { counties, wasteTypes } from '../../data/marketplace'
+import { SlidersHorizontal, X } from 'lucide-react'
+import { counties, volumeOptions, wasteTypes } from '../../data/marketplace'
 
-const volumeOptions = ['Any', '<100 kg', '100-1000 kg', '>1 t']
 const tagTone = {
   agri: 'bg-brand-mint text-brand-dark',
   plastic: 'bg-blue-100 text-blue-800',
@@ -9,11 +9,38 @@ const tagTone = {
   organic: 'bg-amber-200 text-amber-900',
 }
 
-export default function MarketplaceFilters({ type, setType }) {
+export default function MarketplaceFilters({
+  county,
+  isOpen,
+  onClose,
+  setCounty,
+  setType,
+  setVolume,
+  type,
+  volume,
+}) {
   return (
-    <aside className="lg:w-48 lg:min-w-48 border-b lg:border-b-0 lg:border-r border-brand-mint bg-brand-pale px-4 py-4">
-      <div className="text-[10px] font-medium uppercase tracking-[0.18em] text-brand-light mb-3">Filters</div>
+    <aside
+      className={`${
+        isOpen ? 'block' : 'hidden'
+      } lg:block lg:w-56 lg:min-w-56 border-b lg:border-b-0 lg:border-r border-brand-mint bg-brand-pale px-4 py-4`}
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <div className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.18em] text-brand-light">
+          <SlidersHorizontal size={13} />
+          Filters
+        </div>
+        <button className="lg:hidden rounded-md p-1 text-brand-light hover:bg-white" onClick={onClose} aria-label="Close filters">
+          <X size={16} />
+        </button>
+      </div>
       <FilterGroup label="Waste type">
+        <button
+          onClick={() => setType('All types')}
+          className={`tag ${type === 'All types' ? 'tag-active' : 'bg-white text-brand-light border-brand-leaf'}`}
+        >
+          All types
+        </button>
         {wasteTypes.map((item) => (
           <button
             key={item.label}
@@ -25,17 +52,25 @@ export default function MarketplaceFilters({ type, setType }) {
         ))}
       </FilterGroup>
       <FilterGroup label="Location">
-        {counties.map((county, index) => (
-          <span key={county} className={`tag border-brand-leaf text-brand-light ${index === 0 ? 'tag-active' : 'bg-brand-pale'}`}>
-            {county}
-          </span>
+        {['All counties', ...counties].map((item) => (
+          <button
+            key={item}
+            onClick={() => setCounty(item)}
+            className={`tag border-brand-leaf ${county === item ? 'tag-active' : 'bg-white text-brand-light'}`}
+          >
+            {item}
+          </button>
         ))}
       </FilterGroup>
       <FilterGroup label="Volume">
-        {volumeOptions.map((volume, index) => (
-          <span key={volume} className={`tag border-brand-leaf text-brand-light ${index === 0 ? 'tag-active' : 'bg-brand-pale'}`}>
-            {volume}
-          </span>
+        {volumeOptions.map((item) => (
+          <button
+            key={item}
+            onClick={() => setVolume(item)}
+            className={`tag border-brand-leaf ${volume === item ? 'tag-active' : 'bg-white text-brand-light'}`}
+          >
+            {item}
+          </button>
         ))}
       </FilterGroup>
     </aside>

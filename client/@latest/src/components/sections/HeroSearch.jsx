@@ -2,6 +2,8 @@ import { Search } from 'lucide-react'
 import { SuperTakaLogoFull } from '../ui/SuperTakaLogo'
 import { wasteTypes } from '../../data/marketplace'
 
+const cycleWords = ['superpower', 'revenue stream', 'buyer match', 'climate win']
+
 export default function HeroSearch({ query, setQuery, type, setType }) {
   return (
     <section className="bg-brand px-4 sm:px-6 py-7">
@@ -12,7 +14,16 @@ export default function HeroSearch({ query, setQuery, type, setType }) {
             AI-powered matching · Kenya
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight max-w-xl">
-            Your waste is someone&apos;s <span className="text-brand-leaf">superpower</span>
+            Your waste is someone&apos;s{' '}
+            <span className="inline-grid h-11 overflow-hidden align-bottom text-brand-leaf">
+              <span className="animate-[word-cycle_8s_ease-in-out_infinite]">
+                {cycleWords.map((word) => (
+                  <span key={word} className="block h-11">
+                    {word}
+                  </span>
+                ))}
+              </span>
+            </span>
           </h1>
           <p className="mt-3 text-sm leading-6 text-brand-sky max-w-xl">
             SuperTaka connects waste generators with verified buyers and processors, powered by AI that finds the right match instantly.
