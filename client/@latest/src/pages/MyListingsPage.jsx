@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { listings } from '../data/marketplace'
 import ListingCard from '../components/sections/ListingCard'
@@ -9,10 +10,10 @@ export default function MyListingsPage() {
         {listings.slice(0, 2).map((listing) => (
           <ListingCard key={listing.id} listing={listing} />
         ))}
-        <button className="btn-accent inline-flex w-fit items-center gap-2">
+        <Link to="/post" className="btn-accent inline-flex w-fit items-center gap-2">
           <Plus size={16} />
           Add another waste stream
-        </button>
+        </Link>
       </div>
     </PageShell>
   )
@@ -26,9 +27,9 @@ function PageShell({ title, eyebrow, action, children }) {
           <div className="text-xs uppercase tracking-[0.2em] text-brand-accent mb-2">{eyebrow}</div>
           <h1 className="font-display text-3xl font-bold text-brand-darkest">{title}</h1>
         </div>
-        <span className="hidden sm:inline-flex rounded-md border border-brand-leaf bg-brand-pale px-3 py-2 text-xs text-brand-dark">
+        <Link to="/post" className="hidden sm:inline-flex rounded-md border border-brand-leaf bg-brand-pale px-3 py-2 text-xs text-brand-dark hover:bg-white">
           {action}
-        </span>
+        </Link>
       </div>
       {children}
     </section>
