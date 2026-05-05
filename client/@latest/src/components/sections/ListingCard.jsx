@@ -1,4 +1,4 @@
-import { Bookmark, MapPin, Send } from 'lucide-react'
+import { BadgeCheck, Bookmark, CalendarClock, Eye, MapPin, MessageCircle, PackageCheck, Truck } from 'lucide-react'
 
 const badgeTone = {
   agri: 'bg-brand-mint text-brand-dark',
@@ -12,9 +12,21 @@ export default function ListingCard({ listing }) {
   return (
     <article className={`card-base rounded-lg p-3 ${listing.featured ? 'border-brand-light border-2' : ''}`}>
       <div className="flex items-start justify-between gap-3 mb-2">
-        <h2 className="text-sm font-medium text-brand-darkest">
-          {listing.title} - {listing.quantity}
-        </h2>
+        <div>
+          <h2 className="text-sm font-semibold text-brand-darkest">
+            {listing.title} - {listing.quantity}
+          </h2>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-stone-500">
+            {listing.verified && (
+              <span className="inline-flex items-center gap-1 text-brand-light">
+                <BadgeCheck size={12} />
+                Verified seller
+              </span>
+            )}
+            <span>{listing.responseTime}</span>
+            <span>{listing.trades} completed trades</span>
+          </div>
+        </div>
         <span className={`rounded-full px-2 py-1 text-[10px] ${badgeTone[listing.tone]}`}>
           {listing.type}
         </span>
@@ -31,6 +43,12 @@ export default function ListingCard({ listing }) {
         <span>{listing.posted}</span>
       </div>
       <p className="text-xs leading-5 text-stone-600 mb-3">{listing.description}</p>
+      <div className="mb-3 grid grid-cols-2 gap-2 text-[11px] text-brand-dark sm:grid-cols-4">
+        <Info icon={PackageCheck} label={listing.minimumOrder} />
+        <Info icon={Truck} label={listing.logistics} />
+        <Info icon={CalendarClock} label={listing.expires} />
+        <Info icon={BadgeCheck} label={listing.quality} />
+      </div>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-t border-brand-pale pt-3">
         <div>
           <div className="text-sm font-medium text-brand">{listing.price}</div>
@@ -44,17 +62,30 @@ export default function ListingCard({ listing }) {
             <span className="text-[10px] text-brand-dark">{listing.match}% match</span>
           </div>
           <div className="flex gap-2">
-            <button className="btn-secondary flex items-center gap-1 px-3 py-1.5 text-xs">
+            <button className="btn-secondary flex items-center gap-1 px-3 py-1.5 text-xs" title="Save listing">
               <Bookmark size={13} />
               Save
             </button>
-            <button className="btn-primary flex items-center gap-1 px-3 py-1.5 text-xs">
-              <Send size={13} />
-              Interest
+            <button className="btn-secondary flex items-center gap-1 px-3 py-1.5 text-xs" title="View listing details">
+              <Eye size={13} />
+              Details
+            </button>
+            <button className="btn-primary flex items-center gap-1 px-3 py-1.5 text-xs" title="Contact seller">
+              <MessageCircle size={13} />
+              Contact
             </button>
           </div>
         </div>
       </div>
     </article>
+  )
+}
+
+function Info({ icon: Icon, label }) {
+  return (
+    <span className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-brand-pale bg-brand-foam px-2 py-1">
+      <Icon size={13} className="shrink-0 text-brand-light" />
+      {label}
+    </span>
   )
 }
