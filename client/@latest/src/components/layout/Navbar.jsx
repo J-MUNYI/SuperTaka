@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X, Plus, LogOut } from 'lucide-react'
+import { Menu, X, Plus } from 'lucide-react'
 import { SuperTakaNavLogo } from '../ui/SuperTakaLogo'
-import { useAuth } from '../../context/AuthContext'
 
 const NAV_LINKS = [
-  { label: 'Find waste', to: '/marketplace' },
-  { label: 'Post waste', to: '/post' },
+  { label: 'Marketplace', to: '/marketplace' },
   { label: 'My listings', to: '/my-listings' },
   { label: 'Impact', to: '/impact' },
   { label: 'Insights', to: '/insights' },
@@ -16,7 +14,9 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { signOut, user } = useAuth()
+
+  // TODO: replace with real auth context
+  const user = null
 
   return (
     <header className="bg-brand-dark border-b-2 border-brand-light sticky top-0 z-50">
@@ -54,22 +54,9 @@ export default function Navbar() {
             Post waste
           </button>
           {user ? (
-            <>
-              <div className="w-8 h-8 rounded-full bg-brand-light border-2 border-brand-leaf flex items-center justify-center text-brand-mint text-xs font-medium">
-                {user.initials}
-              </div>
-              <button
-                onClick={() => {
-                  signOut()
-                  navigate('/login')
-                }}
-                className="text-brand-mint hover:text-white"
-                aria-label="Sign out"
-                title="Sign out"
-              >
-                <LogOut size={16} />
-              </button>
-            </>
+            <div className="w-8 h-8 rounded-full bg-brand-light border-2 border-brand-leaf flex items-center justify-center text-brand-mint text-xs font-medium">
+              {user.initials}
+            </div>
           ) : (
             <Link to="/login" className="text-sm text-brand-mint hover:text-white transition-colors">
               Sign in
@@ -103,16 +90,9 @@ export default function Navbar() {
             <button onClick={() => { navigate('/post'); setMobileOpen(false) }} className="btn-accent w-full">
               + Post waste
             </button>
-            <button
-              onClick={() => {
-                signOut()
-                setMobileOpen(false)
-                navigate('/login')
-              }}
-              className="btn-secondary w-full"
-            >
-              Sign out
-            </button>
+            <Link to="/login" className="btn-secondary text-center" onClick={() => setMobileOpen(false)}>
+              Sign in
+            </Link>
           </div>
         </div>
       )}
