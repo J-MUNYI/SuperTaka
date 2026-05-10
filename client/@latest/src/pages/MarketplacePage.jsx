@@ -23,7 +23,9 @@ export default function MarketplacePage() {
       />
       <StatsStrip stats={marketplace.stats} />
       <Ticker items={tickerItems} />
-      <section className="max-w-7xl mx-auto flex flex-col lg:flex-row bg-[#f9fdf5] min-h-[520px]">
+// Make the marketplace area (filters → AI panel) fill the viewport to avoid white space.
+// We account for HeroSearch + StatsStrip + Ticker and sticky-ish header by using a min-height calc.
+      <section className="max-w-7xl mx-auto flex flex-col lg:flex-row bg-[#f9fdf5] min-h-[calc(100vh-240px)]">
         <MarketplaceFilters
           county={marketplace.county}
           isOpen={filtersOpen}
@@ -34,7 +36,7 @@ export default function MarketplacePage() {
           type={marketplace.type}
           volume={marketplace.volume}
         />
-        <div className="flex-1 px-4 py-4">
+        <div className="flex-1 px-4 py-4 min-h-0">
           <div className="mb-3 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
