@@ -1,11 +1,12 @@
 import { ArrowUpRight, Camera, Sparkles, TrendingUp } from 'lucide-react'
 import { aiInsights } from '../../data/marketplace'
+import { SuperTakaAiGreenCap } from '../ui/SuperTakaLogo'
 
 export default function AiPanel({ selectedFilters = [], topMatch }) {
   return (
-    <aside className="lg:w-56 lg:min-w-56 border-t lg:border-t-0 lg:border-l border-brand-mint bg-brand-pale px-4 py-4">
+    <aside className="lg:w-56 lg:min-w-56 border-t-0 lg:border-l border-brand-mint bg-brand-pale px-4 py-4">
       <div className="flex items-center gap-2 mb-3">
-        <div className="h-7 w-7 rounded-full bg-brand flex items-center justify-center font-display text-xs font-bold text-brand-mint">ST</div>
+        <SuperTakaAiGreenCap size={28} className="shrink-0" />
         <span className="text-sm font-medium text-brand-darkest">SuperTaka AI</span>
       </div>
       <div className="rounded-lg border border-brand-mint bg-white p-3 text-xs leading-5 text-brand-light mb-3">
