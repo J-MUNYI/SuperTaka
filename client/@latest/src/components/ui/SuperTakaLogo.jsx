@@ -2,11 +2,23 @@
 // We intentionally use a direct dev-server path for the logo to avoid any bundler/path issues
 // that can cause <img> to fail and show the alt text.
 //
-// Dev path confirmed working:
-//   http://localhost:5174/src/assets/supertaka-logo.svg
-
-const NEW_LOGO_SRC = '/src/assets/supertaka-logo.svg'
+// Dev path confirmed for static assets. Place the provided PNG at
+// `/src/assets/supertaka-logo.png` so the app can load the default logo.
+const NEW_LOGO_SRC = '/src/assets/supertaka-logo.png'
 const AI_LOGO_SRC = '/src/assets/supertaka-ai-logo.svg'
+
+// Hero variant: use the AI SVG (no white outline) for the animated hero area.
+export function SuperTakaLogoHero({ className = '' }) {
+  return (
+    <img
+      className={className}
+      src={AI_LOGO_SRC}
+      alt="SuperTaka logo"
+      role="img"
+      draggable={false}
+    />
+  )
+}
 
 // The attached logo SVG is: hero(character) + wordmark/tagline in one wide SVG (viewBox 0..680).
 // To keep “green cap hero” look (no wordmark) we crop the LEFT side using overflow-hidden + scaling.
@@ -88,6 +100,7 @@ export function SuperTakaNavLogo() {
   return (
     <div className="flex items-center gap-2">
       <SuperTakaIcon size={34} />
+      <span className="font-display text-white text-lg font-semibold tracking-tight">SuperTaka</span>
     </div>
   )
 }
