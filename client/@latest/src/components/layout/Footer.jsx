@@ -17,7 +17,7 @@ const footerLinks = {
 
 const contactInfo = [
   { icon: Mail, text: 'hello@supertaka.co.ke' },
-  { icon: Phone, text: '+254 700 000 000' },
+  { icon: Phone, text: '+254 714 955 335' },
   { icon: MapPin, text: 'Nairobi, Kenya' },
 ]
 
