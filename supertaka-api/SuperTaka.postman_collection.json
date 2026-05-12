@@ -1,0 +1,304 @@
+{
+  "info": {
+    "name": "SuperTaka API",
+    "description": "Complete SuperTaka waste marketplace API collection. \n\n**Setup:**\n1. Set `base_url` variable to `http://localhost:5000`\n2. Register a user → token auto-saves to `auth_token`\n3. All protected routes use Bearer token automatically",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000" },
+    { "key": "auth_token", "value": "" },
+    { "key": "listing_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 201) {",
+                "  const json = pm.response.json();",
+                "  pm.collectionVariables.set('auth_token', json.token);",
+                "  console.log('✅ Token saved:', json.token.substring(0, 20) + '...');",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Joan Njoroge\",\n  \"email\": \"joan@supertaka.co.ke\",\n  \"password\": \"password123\",\n  \"phone\": \"0712345678\",\n  \"role\": \"generator\",\n  \"businessName\": \"Green Farms Ltd\",\n  \"businessType\": \"sme\",\n  \"latitude\": -1.2921,\n  \"longitude\": 36.8219\n}"
+            }
+          }
+        },
+        {
+          "name": "Register as Buyer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Recycler Kenya\",\n  \"email\": \"buyer@recycler.co.ke\",\n  \"password\": \"password123\",\n  \"role\": \"buyer\",\n  \"businessName\": \"KenyaRecycle Ltd\",\n  \"businessType\": \"corporation\",\n  \"latitude\": -1.3032,\n  \"longitude\": 36.8073\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 200) {",
+                "  const json = pm.response.json();",
+                "  pm.collectionVariables.set('auth_token', json.token);",
+                "  console.log('✅ Logged in, token saved');",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"joan@supertaka.co.ke\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{auth_token}}" }],
+            "url": "{{base_url}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Update Location",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/auth/update-location",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": -1.2921,\n  \"longitude\": 36.8219\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/auth/update-profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"SuperFarm Kenya\",\n  \"description\": \"We produce agricultural waste weekly from our sugar farm.\",\n  \"preferredWasteTypes\": [\"agricultural\", \"organic\"]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "♻️ Listings",
+      "item": [
+        {
+          "name": "Browse All Listings",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/listings?sort=recent&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "listings"],
+              "query": [
+                { "key": "sort", "value": "recent" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Browse — Filter by Type",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/listings?type=agricultural&county=Nairobi",
+              "host": ["{{base_url}}"],
+              "path": ["api", "listings"],
+              "query": [
+                { "key": "type", "value": "agricultural" },
+                { "key": "county", "value": "Nairobi" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Browse — Near Me (Geo)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/listings?lat=-1.2921&lng=36.8219&radiusKm=50&sort=recent",
+              "host": ["{{base_url}}"],
+              "path": ["api", "listings"],
+              "query": [
+                { "key": "lat", "value": "-1.2921" },
+                { "key": "lng", "value": "36.8219" },
+                { "key": "radiusKm", "value": "50" },
+                { "key": "sort", "value": "recent" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Browse — Search",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/listings?search=sugarcane",
+              "host": ["{{base_url}}"],
+              "path": ["api", "listings"],
+              "query": [{ "key": "search", "value": "sugarcane" }]
+            }
+          }
+        },
+        {
+          "name": "Classify Waste (Text)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/listings/classify-text",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"I have about 500kg of sugarcane bagasse from my farm, it's dry and has been stored under a shed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Classify Waste (Photo)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{auth_token}}" }],
+            "url": "{{base_url}}/api/listings/classify-photo",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "photo", "type": "file", "src": "" },
+                { "key": "hint", "value": "This is from a farm", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Listing",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "if (pm.response.code === 201) {",
+                "  const json = pm.response.json();",
+                "  pm.collectionVariables.set('listing_id', json.listing._id);",
+                "  console.log('✅ listing_id saved:', json.listing._id);",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sugarcane bagasse — 2,000 kg\",\n  \"description\": \"Dry bagasse from sugar processing. Good for biomass energy, animal feed, or composting. Available weekly.\",\n  \"wasteType\": \"agricultural\",\n  \"aiSubCategory\": \"Sugarcane bagasse\",\n  \"aiPotentialUses\": [\"biomass fuel\", \"animal feed\", \"composting\"],\n  \"aiConfidence\": 92,\n  \"quantity\": 2000,\n  \"unit\": \"kg\",\n  \"frequency\": \"weekly\",\n  \"price\": 4,\n  \"priceUnit\": \"per_kg\",\n  \"isNegotiable\": true,\n  \"latitude\": -1.2921,\n  \"longitude\": 36.8219,\n  \"pickupAvailable\": true,\n  \"deliveryAvailable\": false,\n  \"photos\": [],\n  \"expiresInDays\": 30\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Single Listing",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/listings/{{listing_id}}"
+          }
+        },
+        {
+          "name": "My Listings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{auth_token}}" }],
+            "url": "{{base_url}}/api/listings/my"
+          }
+        },
+        {
+          "name": "Express Interest",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/listings/{{listing_id}}/interest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hi, I run a biomass plant in Kisumu and would like to discuss a regular supply.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/listings/{{listing_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 5,\n  \"isNegotiable\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Listing",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{auth_token}}" }],
+            "url": "{{base_url}}/api/listings/{{listing_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🩺 Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/health"
+          }
+        }
+      ]
+    }
+  ]
+}
