@@ -4,6 +4,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import rateLimit from 'express-rate-limit'
+import mongoose from 'mongoose'
 
 import connectDB from './config/db.js'
 import authRoutes from './routes/auth.js'
@@ -55,11 +56,24 @@ if (process.env.NODE_ENV === 'development') {
 
 // ── Health check ──────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
+  const states = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting',
+  }
+
+  const dbState = mongoose.connection.readyState
+
   res.json({
     success: true,
     message: '🌿 SuperTaka API is live',
     environment: process.env.NODE_ENV,
     timestamp: new Date().toISOString(),
+    db: {
+      state: states[dbState] || 'unknown',
+      code: dbState,
+    },
   })
 })
 
@@ -73,10 +87,55 @@ app.use(errorHandler)
 
 // ── Start server ──────────────────────────────────────────────
 const PORT = process.env.PORT || 5000
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`\n🚀 SuperTaka API running on port ${PORT}`)
   console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`)
   console.log(`   Health: http://localhost:${PORT}/api/health\n`)
+})
+
+const shutdown = async (signal) => {
+  try {
+    console.log(`\n⚠️  Received ${signal} - shutting down server...`)
+
+    // Stop accepting new connections
+    server.close(async (err) => {
+      if (err) {
+        console.error('Error closing server:', err)
+        process.exit(1)
+      }
+
+      try {
+        await mongoose.connection.close(false)
+        console.log('✅ MongoDB connection closed.')
+        process.exit(0)
+      } catch (closeErr) {
+        console.error('Error closing MongoDB connection:', closeErr)
+        process.exit(1)
+      }
+    })
+
+    // Force exit if graceful shutdown takes too long
+    setTimeout(() => {
+      console.error('Forcing shutdown after timeout.')
+      process.exit(1)
+    }, 10000).unref()
+  } catch (e) {
+    console.error('Shutdown error:', e)
+    process.exit(1)
+  }
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'))
+process.on('SIGTERM', () => shutdown('SIGTERM'))
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason)
+  shutdown('unhandledRejection')
+})
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err)
+  shutdown('uncaughtException')
 })
 
 export default app
