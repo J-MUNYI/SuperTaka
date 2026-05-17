@@ -105,7 +105,6 @@ const userSchema = new mongoose.Schema(
 
 // ── Indexes ───────────────────────────────────────────────
 userSchema.index({ location: '2dsphere' }) // enables geo queries
-userSchema.index({ email: 1 })
 userSchema.index({ role: 1 })
 userSchema.index({ 'locationMeta.county': 1 })
 
