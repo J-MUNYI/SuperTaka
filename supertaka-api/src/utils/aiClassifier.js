@@ -1,13 +1,18 @@
 /**
  * SuperTaka AI Classification
  *
- * Calls Anthropic Claude to:
+ * Calls the configured AI provider to:
  * 1. Classify waste type from a description
  * 2. Classify waste from a photo URL
  * 3. Suggest potential buyers / uses
  */
 
+import { GoogleGenAI } from '@google/genai'
+
 const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages'
+const DEFAULT_PROVIDER = 'vertex'
+const DEFAULT_VERTEX_LOCATION = 'us-central1'
+const DEFAULT_GEMINI_MODEL = 'gemini-1.5-flash'
 
 const WASTE_TYPES = [
   'agricultural', 'plastic', 'metal', 'ewaste',
@@ -38,7 +43,7 @@ Classify this waste and respond ONLY with valid JSON matching this exact structu
 
 Only return the JSON object. No other text.`
 
-  return callClaudeAPI(prompt, null)
+  return callAIProvider(prompt, null)
 }
 
 /**
@@ -67,12 +72,27 @@ Respond ONLY with valid JSON matching this exact structure:
 
 Only return the JSON object. No other text.`
 
-  return callClaudeAPI(prompt, photoUrl)
+  return callAIProvider(prompt, photoUrl)
 }
 
 /**
- * Internal: call Anthropic API
+ * Internal: call the configured AI provider
  */
+async function callAIProvider(prompt, imageUrl) {
+  const provider = (process.env.AI_PROVIDER || DEFAULT_PROVIDER).toLowerCase()
+
+  if (provider === 'anthropic' || provider === 'claude') {
+    return callClaudeAPI(prompt, imageUrl)
+  }
+
+  if (provider === 'vertex' || provider === 'gemini') {
+    return callVertexGeminiAPI(prompt, imageUrl)
+  }
+
+  console.warn(`⚠️  Unknown AI_PROVIDER "${provider}" — returning mock classification`)
+  return { success: true, ...mockClassification() }
+}
+
 async function callClaudeAPI(prompt, imageUrl) {
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY
@@ -114,21 +134,108 @@ async function callClaudeAPI(prompt, imageUrl) {
 
     const data = await response.json()
     const text = data.content?.[0]?.text || ''
-
-    // Strip any accidental markdown fences
-    const clean = text.replace(/```json|```/g, '').trim()
-    const parsed = JSON.parse(clean)
-
-    // Validate wasteType is one of our enum values
-    if (!WASTE_TYPES.includes(parsed.wasteType)) {
-      parsed.wasteType = 'other'
-    }
+    const parsed = parseClassificationJSON(text)
 
     return { success: true, ...parsed }
   } catch (err) {
     console.error('AI classification error:', err.message)
     return { success: false, error: err.message, ...mockClassification() }
   }
+}
+
+/**
+ * Internal: call Google Cloud Gemini through the Google Gen AI SDK.
+ *
+ * Uses Application Default Credentials, so run:
+ * gcloud auth application-default login
+ * or set GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
+ */
+async function callVertexGeminiAPI(prompt, imageUrl) {
+  try {
+    const project = process.env.GOOGLE_CLOUD_PROJECT
+    const location = process.env.GOOGLE_CLOUD_LOCATION || DEFAULT_VERTEX_LOCATION
+    const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL
+
+    if (!project || project.includes('your-project')) {
+      console.warn('⚠️  GOOGLE_CLOUD_PROJECT not set — returning mock classification')
+      return { success: true, ...mockClassification() }
+    }
+
+    const ai = new GoogleGenAI({
+      enterprise: true,
+      project,
+      location,
+      apiVersion: 'v1',
+    })
+
+    const parts = [{ text: prompt }]
+
+    if (imageUrl) {
+      const imagePart = await imageUrlToInlineData(imageUrl)
+      if (imagePart) {
+        parts.unshift(imagePart)
+      }
+    }
+
+    const response = await ai.models.generateContent({
+      model,
+      contents: [{ role: 'user', parts }],
+      config: {
+        maxOutputTokens: 800,
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+      },
+    })
+
+    const text = extractAIText(response)
+    const parsed = parseClassificationJSON(text)
+
+    return { success: true, ...parsed }
+  } catch (err) {
+    console.error('AI classification error:', err.message)
+    return { success: false, error: err.message, ...mockClassification() }
+  }
+}
+
+async function imageUrlToInlineData(imageUrl) {
+  const response = await fetch(imageUrl)
+
+  if (!response.ok) {
+    throw new Error(`Could not fetch image for AI classification: ${response.status}`)
+  }
+
+  const mimeType = response.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
+  const arrayBuffer = await response.arrayBuffer()
+  const data = Buffer.from(arrayBuffer).toString('base64')
+
+  return {
+    inlineData: {
+      mimeType,
+      data,
+    },
+  }
+}
+
+function extractAIText(response) {
+  if (response?.text) {
+    return response.text.trim()
+  }
+
+  return response?.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text || '')
+    .join('')
+    .trim() || ''
+}
+
+function parseClassificationJSON(text) {
+  const clean = text.replace(/```json|```/g, '').trim()
+  const parsed = JSON.parse(clean)
+
+  if (!WASTE_TYPES.includes(parsed.wasteType)) {
+    parsed.wasteType = 'other'
+  }
+
+  return parsed
 }
 
 // Fallback when API key not configured (dev mode)
