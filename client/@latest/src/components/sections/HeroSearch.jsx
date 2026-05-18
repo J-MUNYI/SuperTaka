@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { SuperTakaLogoFull } from '../ui/SuperTakaLogo'
+import { SuperTakaLogoFull, SuperTakaLogoHero } from '../ui/SuperTakaLogo'
 import { wasteTypes } from '../../data/marketplace'
 
 const cycleWords = ['superpower', 'revenue stream', 'buyer match', 'climate win']
@@ -51,7 +51,7 @@ export default function HeroSearch({ query, setQuery, type, setType }) {
           </div>
         </div>
         <div className="hidden lg:flex flex-col items-center gap-1 shrink-0">
-          <SuperTakaLogoFull className="w-48 h-28" />
+          <SuperTakaLogoHero className="w-48 h-28" />
           <span className="text-[10px] tracking-[0.2em] text-brand-leaf">SUPERTAKA</span>
         </div>
       </div>

@@ -11,6 +11,23 @@ import authRoutes from './routes/auth.js'
 import listingsRoutes from './routes/listings.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
 
+// ── Ensure critical environment variables are set ──────────────
+function assertRequiredEnv() {
+  const required = ['MONGODB_URI', 'JWT_SECRET', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']
+  const missing = required.filter((k) => !process.env[k])
+  if (missing.length) {
+    console.error(`❌ Missing required environment variables: ${missing.join(', ')}`)
+    console.error('Please set these in your deployment environment or .env file (do not commit secrets).')
+    process.exit(1)
+  }
+
+  if (process.env.JWT_SECRET && process.env.JWT_SECRET.length < 32) {
+    console.warn('⚠️  JWT_SECRET appears short — use a cryptographically strong, long secret (>=32 chars).')
+  }
+}
+
+assertRequiredEnv()
+
 // ── Connect to MongoDB ────────────────────────────────────────
 connectDB()
 
