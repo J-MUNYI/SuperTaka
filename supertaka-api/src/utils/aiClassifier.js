@@ -8,11 +8,20 @@
  */
 
 import { GoogleGenAI } from '@google/genai'
+import { GoogleGenerativeAI } from '@google/generative-ai'
 
 const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages'
 const DEFAULT_PROVIDER = 'vertex'
 const DEFAULT_VERTEX_LOCATION = 'us-central1'
 const DEFAULT_GEMINI_MODEL = 'gemini-1.5-flash'
+
+// Optional: initialize a Gemini client if an API key is provided.
+// This supports using `GEMINI_API_KEY` (simple API key auth) in addition
+// to the project-based Google GenAI client used elsewhere.
+const genAI = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null
+const geminiModelClient = genAI
+  ? genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL })
+  : null
 
 const WASTE_TYPES = [
   'agricultural', 'plastic', 'metal', 'ewaste',
@@ -161,6 +170,60 @@ async function callVertexGeminiAPI(prompt, imageUrl) {
       return { success: true, ...mockClassification() }
     }
 
+    // If a GEMINI_API_KEY was provided and we initialized a model client, prefer it.
+    if (geminiModelClient) {
+      try {
+        const req = {
+          input: prompt,
+          maxOutputTokens: 800,
+          temperature: 0.2,
+          responseMimeType: 'application/json',
+        }
+
+        if (imageUrl) {
+          const imagePart = await imageUrlToInlineData(imageUrl)
+          if (imagePart && imagePart.inlineData) {
+            req.image = imagePart.inlineData
+          }
+        }
+
+        let response = null
+
+        if (typeof geminiModelClient.generate === 'function') {
+          response = await geminiModelClient.generate(req)
+        } else if (typeof geminiModelClient.generateContent === 'function') {
+          response = await geminiModelClient.generateContent(req)
+        } else if (typeof geminiModelClient.predict === 'function') {
+          response = await geminiModelClient.predict({ prompt })
+        } else {
+          throw new Error('gemini model client has no supported generate method')
+        }
+
+        // Try several ways to extract text from response
+        let text = ''
+        if (response == null) {
+          throw new Error('empty response from gemini model client')
+        }
+
+        if (response.outputText) text = response.outputText
+        else if (response.text) text = response.text
+        else if (response.output && Array.isArray(response.output) && response.output[0]?.content) {
+          text = response.output[0].content.map((c) => c.text || '').join('')
+        } else if (response.candidates) {
+          text = response.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || ''
+        } else {
+          text = extractAIText(response)
+        }
+
+        const parsed = parseClassificationJSON(text)
+        return { success: true, ...parsed }
+      } catch (err) {
+        console.warn('Gemini API-key client failed, falling back to Vertex ADC client:', err.message)
+        // fall through to ADC-based Vertex client below
+      }
+    }
+
+    // Fallback: use Google GenAI client (ADC / service account) as before
     const ai = new GoogleGenAI({
       enterprise: true,
       project,
