@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { ArrowRight, LockKeyhole, Mail, Recycle, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { SuperTakaLogoFull } from '../components/ui/SuperTakaLogo'
+import { useNavigate } from 'react-router-dom'
 
 export default function LoginPage() {
   const { signIn } = useAuth()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('joan@supertaka.co.ke')
 
   return (
@@ -63,7 +65,14 @@ export default function LoginPage() {
               <input className="input-base pl-9" type="password" placeholder="Demo password" />
             </span>
           </label>
-          <button type="button" className="btn-primary mt-5 flex w-full items-center justify-center gap-2" onClick={() => signIn(email)}>
+          <button
+            type="button"
+            className="btn-primary mt-5 flex w-full items-center justify-center gap-2"
+            onClick={() => {
+              signIn(email)
+              navigate('/marketplace')
+            }}
+          >
             Enter marketplace
             <ArrowRight size={16} />
           </button>
