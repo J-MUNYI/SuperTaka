@@ -1,54 +1,104 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react'
 
 const AuthContext = createContext(null)
 
-const demoUser = {
-  name: 'Joan Munyi',
-  email: 'joan@supertaka.co.ke',
-  initials: 'JM',
-  role: 'Marketplace operator',
-}
+const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [isReady, setIsReady] = useState(false)
 
+  // ── Re-hydrate user from persisted JWT on mount ───────
   useEffect(() => {
-    const savedUser = window.localStorage.getItem('supertaka_user')
-    if (savedUser) {
-      setUser(JSON.parse(savedUser))
+    let cancelled = false
+    const token = localStorage.getItem('supertaka_token')
+
+    async function loadUser() {
+      if (!token) {
+        if (!cancelled) setIsReady(true)
+        return
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!res.ok) throw new Error('Session expired')
+        const data = await res.json()
+
+        if (!cancelled && data.success) {
+          setUser(data.user)
+          localStorage.setItem('supertaka_user', JSON.stringify(data.user))
+        }
+      } catch {
+        discardToken()
+      } finally {
+        if (!cancelled) setIsReady(true)
+      }
     }
-    setIsReady(true)
+
+    loadUser()
+    return () => { cancelled = true }
+  }, [])
+
+  // ── Sign in (real API call, no mock/fallback) ─────────
+  const signIn = useCallback(async (email, password) => {
+    const token = localStorage.getItem('supertaka_token')
+    // Re-use existing session if token is still valid
+    if (token) {
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (res.ok) {
+          const data = await res.json()
+          setUser(data.user)
+          localStorage.setItem('supertaka_user', JSON.stringify(data.user))
+          return data.user
+        }
+      } catch { /* fall through to fresh login */ }
+    }
+
+    const res = await fetch(`${API_BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, password }),
+    })
+
+    const data = await res.json()
+    if (!res.ok || !data.success) throw new Error(data.message || 'Login failed')
+
+    localStorage.setItem('supertaka_token', data.token)
+    localStorage.setItem('supertaka_user', JSON.stringify(data.user))
+    setUser(data.user)
+    return data.user
+  }, [])
+
+  // ── Sign out ──────────────────────────────────────────
+  const signOut = useCallback(() => {
+    discardToken()
+    setUser(null)
   }, [])
 
   const value = useMemo(
-    () => ({
-      user,
-      isReady,
-      signIn(email) {
-        const nextUser = {
-          ...demoUser,
-          email: email || demoUser.email,
-          initials: email ? email.slice(0, 2).toUpperCase() : demoUser.initials,
-        }
-        window.localStorage.setItem('supertaka_user', JSON.stringify(nextUser))
-        setUser(nextUser)
-      },
-      signOut() {
-        window.localStorage.removeItem('supertaka_user')
-        setUser(null)
-      },
-    }),
-    [isReady, user],
+    () => ({ user, isReady, signIn, signOut }),
+    [user, isReady, signIn, signOut],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext)
   if (!context) {
     throw new Error('useAuth must be used inside AuthProvider')
   }
   return context
+}
+
+function discardToken() {
+  localStorage.removeItem('supertaka_token')
+  localStorage.removeItem('supertaka_user')
 }
