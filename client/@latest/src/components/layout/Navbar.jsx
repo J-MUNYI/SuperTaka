@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X, Plus } from 'lucide-react'
+import { Menu, X, Plus, LogOut } from 'lucide-react'
 import { SuperTakaNavLogo } from '../ui/SuperTakaLogo'
+import { useAuth } from '../../context/AuthContext'
 
 const NAV_LINKS = [
   { label: 'Marketplace', to: '/marketplace' },
@@ -13,10 +14,12 @@ const NAV_LINKS = [
 export default function Navbar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const { user, signOut } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  // TODO: replace with real auth context
-  const user = null
+  const initials = user?.name
+    ? user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+    : '??'
 
   return (
     <header className="bg-brand-dark border-b-2 border-brand-light sticky top-0 z-50">
@@ -54,9 +57,22 @@ export default function Navbar() {
             Post waste
           </button>
           {user ? (
-            <div className="w-8 h-8 rounded-full bg-brand-light border-2 border-brand-leaf flex items-center justify-center text-brand-mint text-xs font-medium">
-              {user.initials}
-            </div>
+            <>
+              <div
+                className="w-8 h-8 rounded-full bg-brand-light border-2 border-brand-leaf flex items-center justify-center text-brand-mint text-xs font-medium"
+                title={user.name}
+              >
+                {initials}
+              </div>
+              <button
+                onClick={signOut}
+                className="flex items-center gap-1 text-xs text-brand-mint hover:text-white transition-colors"
+                title="Sign out"
+              >
+                <LogOut size={14} />
+                Sign out
+              </button>
+            </>
           ) : (
             <Link to="/login" className="text-sm text-brand-mint hover:text-white transition-colors">
               Sign in
@@ -90,9 +106,19 @@ export default function Navbar() {
             <button onClick={() => { navigate('/post'); setMobileOpen(false) }} className="btn-accent w-full">
               + Post waste
             </button>
-            <Link to="/login" className="btn-secondary text-center" onClick={() => setMobileOpen(false)}>
-              Sign in
-            </Link>
+            {user ? (
+              <button
+                onClick={() => { signOut(); setMobileOpen(false) }}
+                className="btn-secondary flex items-center justify-center gap-2 w-full"
+              >
+                <LogOut size={14} />
+                Sign out ({user.name})
+              </button>
+            ) : (
+              <Link to="/login" className="btn-secondary text-center" onClick={() => setMobileOpen(false)}>
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
       )}
