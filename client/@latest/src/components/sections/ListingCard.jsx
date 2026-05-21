@@ -1,4 +1,5 @@
 import { BadgeCheck, Bookmark, CalendarClock, Eye, MapPin, MessageCircle, PackageCheck, Truck } from 'lucide-react'
+import LocationMap from './LocationMap'
 
 const badgeTone = {
   agri: 'bg-brand-mint text-brand-dark',
@@ -31,14 +32,20 @@ export default function ListingCard({ listing }) {
           {listing.type}
         </span>
       </div>
+
+      {/* ── Location map ─────────────────────────────── */}
+      <div className="mb-2">
+        <LocationMap
+          locationMeta={listing.locationMeta}
+          coordinates={listing.location?.coordinates}
+          height={140}
+        />
+      </div>
+
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2 text-[11px] text-brand-accent">
         <span className="inline-flex items-center gap-1">
           <span className="h-1 w-1 rounded-full bg-brand-leaf" />
           {listing.seller}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <MapPin size={12} />
-          {listing.location} · {listing.distance}
         </span>
         <span>{listing.posted}</span>
       </div>
@@ -81,6 +88,7 @@ export default function ListingCard({ listing }) {
   )
 }
 
+// eslint-disable-next-line no-unused-vars
 function Info({ icon: Icon, label }) {
   return (
     <span className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-brand-pale bg-brand-foam px-2 py-1">
