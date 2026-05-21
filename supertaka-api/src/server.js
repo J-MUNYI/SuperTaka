@@ -5,25 +5,35 @@ import helmet from 'helmet'
 import morgan from 'morgan'
 import rateLimit from 'express-rate-limit'
 import mongoose from 'mongoose'
+import xss from 'xss'
 
 import connectDB from './config/db.js'
 import authRoutes from './routes/auth.js'
 import listingsRoutes from './routes/listings.js'
+import impactRoutes from './routes/impact.js'
+import insightsRoutes from './routes/insights.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
 
 // ── Ensure critical environment variables are set ──────────────
 function assertRequiredEnv() {
-  const required = ['MONGODB_URI', 'JWT_SECRET', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']
-  const missing = required.filter((k) => !process.env[k])
-  if (missing.length) {
-    console.error(`❌ Missing required environment variables: ${missing.join(', ')}`)
-    console.error('Please set these in your deployment environment or .env file (do not commit secrets).')
+  const required = ['MONGODB_URI', 'JWT_SECRET']
+  // Optional but recommended: OPENCAGE_API_KEY, CLOUDINARY_API_KEY/SECRET, ANTHROPIC_API_KEY, etc.
+  const optional = ['CLIENT_URL', 'OPENCAGE_API_KEY', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']
+  const missingRequired = required.filter((k) => !process.env[k])
+  if (missingRequired.length) {
+    console.error(`❌ Missing required env vars: ${missingRequired.join(', ')}. Set these before starting.`)
     process.exit(1)
   }
 
   if (process.env.JWT_SECRET && process.env.JWT_SECRET.length < 32) {
-    console.warn('⚠️  JWT_SECRET appears short — use a cryptographically strong, long secret (>=32 chars).')
+    console.warn('⚠️  JWT_SECRET looks short — must be at least 32 chars for security.')
   }
+
+  console.log(`🔧 Optional env var status:`)
+  optional.forEach((k) => {
+    const set = !!process.env[k]
+    console.log(`   ${set ? '✅' : '⚪'}  ${k}${set ? '' : ' (not set — some features disabled)'}`)
+  })
 }
 
 assertRequiredEnv()
@@ -34,13 +44,64 @@ connectDB()
 const app = express()
 
 // ── Security middleware ───────────────────────────────────────
-app.use(helmet())
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        // Report-Only: add violations to console so production can be hardened before enforcement
+        // Use `report-uri` to collect in your SIEM / Cloudflare / Sentry dashboard
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        fontSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'", 'https://api.opencagedata.com', 'https://api.anthropic.com', 'https://generativelanguage.googleapis.com'],
+        frameSrc: ["'self'", 'https://www.openstreetmap.org'],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"], // prevents clickjacking
+      },
+      reportOnly: true, // flip to false only after testing confirm valid violations
+    },
+    crossOriginResourcePolicy: { policy: 'same-site' },
+    crossOriginEmbedderPolicy: false, // OpenStreetMap iframe embeds need cross-origin
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  })
+)
+
+// ── XSS sanitization on ALL request bodies ──────────────────
+// Runs after express.json — strips HTML/script tags from string values
+app.use((req, res, next) => {
+  const sanitize = (obj) => {
+    if (typeof obj === 'string') return xss(obj)
+    if (Array.isArray(obj)) return obj.map(sanitize)
+    if (obj && typeof obj === 'object') {
+      const out = {}
+      for (const [k, v] of Object.entries(obj)) out[k] = sanitize(v)
+      return out
+    }
+    return obj
+  }
+
+  if (req.body) req.body = sanitize(req.body)
+  if (req.query) req.query = sanitize(req.query)
+  next()
+})
 
 // ── CORS ──────────────────────────────────────────────────────
+// SECURITY: CLIENT_URL whitelists which origins can call the API.
+// Set it to your deployed frontend URL (e.g. https://app.supertaka.co.ke).
+// During local development keep the express origin fallback to http://localhost:5173.
+const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173'
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: allowedOrigin,
     credentials: true,
+    // tighten methods to only what the app needs — do NOT expose TRACE or CONNECT
+    allowedMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 )
 
@@ -49,12 +110,13 @@ const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100,
   message: { success: false, message: 'Too many requests, please try again later.' },
+  standardHeaders: true,   // use standard RateLimit-* response headers, not legacy
 })
 
-// Stricter limit for auth routes
+// Stricter limit for auth routes to mitigate credential-stuffing
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 10,            // 10 attempts per 15 minutes per IP
   message: { success: false, message: 'Too many login attempts, please try again in 15 minutes.' },
 })
 
@@ -97,6 +159,8 @@ app.get('/api/health', (req, res) => {
 // ── Routes ────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes)
 app.use('/api/listings', listingsRoutes)
+app.use('/api/impact', impactRoutes)
+app.use('/api/insights', insightsRoutes)
 
 // ── 404 + Error handler ───────────────────────────────────────
 app.use(notFound)
@@ -107,31 +171,29 @@ const PORT = process.env.PORT || 5000
 const server = app.listen(PORT, () => {
   console.log(`\n🚀 SuperTaka API running on port ${PORT}`)
   console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`)
+  console.log(`   CORS allowed origin: ${allowedOrigin}`)
   console.log(`   Health: http://localhost:${PORT}/api/health\n`)
 })
 
 const shutdown = async (signal) => {
   try {
-    console.log(`\n⚠️  Received ${signal} - shutting down server...`)
+    console.log(`\n⚠️  Received ${signal} — shutting down server...`)
 
-    // Stop accepting new connections
     server.close(async (err) => {
       if (err) {
         console.error('Error closing server:', err)
         process.exit(1)
       }
-
       try {
         await mongoose.connection.close(false)
         console.log('✅ MongoDB connection closed.')
         process.exit(0)
       } catch (closeErr) {
-        console.error('Error closing MongoDB connection:', closeErr)
+        console.error('Error closing MongoDB:', closeErr)
         process.exit(1)
       }
     })
 
-    // Force exit if graceful shutdown takes too long
     setTimeout(() => {
       console.error('Forcing shutdown after timeout.')
       process.exit(1)
