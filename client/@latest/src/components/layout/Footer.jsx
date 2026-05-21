@@ -15,12 +15,6 @@ const footerLinks = {
   ],
 }
 
-const contactInfo = [
-  { icon: Mail, text: 'hello@supertaka.co.ke' },
-  { icon: Phone, text: '+254 714 955 335' },
-  { icon: MapPin, text: 'Nairobi, Kenya' },
-]
-
 export default function Footer() {
   const year = new Date().getFullYear()
 
@@ -65,12 +59,18 @@ export default function Footer() {
           <div>
             <h2 className="text-sm font-semibold text-white">Contact</h2>
             <ul className="mt-4 space-y-3 text-sm">
-              {contactInfo.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-start gap-2 text-brand-mint">
-                  <Icon size={16} className="mt-0.5 shrink-0 text-brand-leaf" />
-                  <span>{text}</span>
-                </li>
-              ))}
+              <li className="flex items-start gap-2 text-brand-mint">
+                <Mail size={16} className="mt-0.5 shrink-0 text-brand-leaf" />
+                <span>hello@supertaka.co.ke</span>
+              </li>
+              <li className="flex items-start gap-2 text-brand-mint">
+                <Phone size={16} className="mt-0.5 shrink-0 text-brand-leaf" />
+                <span>+254 714 955 335</span>
+              </li>
+              <li className="flex items-start gap-2 text-brand-mint">
+                <MapPin size={16} className="mt-0.5 shrink-0 text-brand-leaf" />
+                <span>Nairobi, Kenya</span>
+              </li>
             </ul>
           </div>
         </div>
