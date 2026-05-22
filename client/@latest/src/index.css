@@ -68,3 +68,13 @@
 .orbital-container {
   background: radial-gradient(ellipse at center, #0D2606 0%, #050d03 100%);
 }
+
+/* Orbit animation */
+@keyframes orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

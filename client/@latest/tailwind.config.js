@@ -26,6 +26,7 @@ export default {
         marquee: 'marquee 28s linear infinite',
         'testimonial-slide': 'testimonial-slide 18s ease-in-out infinite',
         'soft-pulse': 'soft-pulse 3s ease-in-out infinite',
+        orbit: 'orbit calc(var(--duration)*1s) linear infinite',
       },
       keyframes: {
         'word-cycle': {
@@ -45,11 +46,15 @@ export default {
           '66%, 90%': { transform: 'translateX(-200%)' },
           '100%': { transform: 'translateX(0)' },
         },
-        'soft-pulse': {
-          '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
-          '50%': { opacity: '1', transform: 'scale(1.04)' },
-        },
-      },
+'soft-pulse': {
+           '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
+           '50%': { opacity: '1', transform: 'scale(1.04)' },
+         },
+         orbit: {
+           '0%': { transform: 'rotate(0deg)' },
+           '100%': { transform: 'rotate(360deg)' },
+         },
+       },
     },
   },
   plugins: [],
