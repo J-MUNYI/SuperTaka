@@ -27,7 +27,7 @@ export default function Footer() {
               <SuperTakaNavLogo />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-6 text-brand-mint">
-              AI-powered circular marketplace for waste generators, buyers, recyclers, and processors across Kenya.
+              AI powered circular marketplace for waste generators, buyers, recyclers, and processors across Kenya.
             </p>
             <div className="mt-6 flex gap-4">
               <a href="https://instagram.com/mvpblocks" className="text-brand-mint transition hover:text-white" aria-label="Instagram">
