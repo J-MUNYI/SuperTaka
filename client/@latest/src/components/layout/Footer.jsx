@@ -11,7 +11,7 @@ const footerLinks = {
   Intelligence: [
     ['Impact', '/impact'],
     ['Insights', '/insights'],
-    ['Support', '/marketplace'],
+    ['Support', '/support'],
   ],
 }
 
