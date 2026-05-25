@@ -1,8 +1,9 @@
 import { useState, useRef, useCallback } from 'react'
 import { Camera, CheckCircle2, MapPin, Sparkles, Truck, Loader2, AlertCircle } from 'lucide-react'
-import { counties, wasteTypes } from '../data/marketplace'
+import { wasteTypes } from '../data/marketplace'
+import { geocodePlace, updateUserLocation } from '../services/marketplaceApi'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
+const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
 
 function authHeaders() {
   const token = localStorage.getItem('supertaka_token')
@@ -16,7 +17,9 @@ export default function PostWastePage() {
   const [quantity, setQuantity] = useState('')
   const [condition, setCondition] = useState('')
   const [description, setDescription] = useState('')
-  const [county, setCounty] = useState('Nairobi')
+  const [pickupLocation, setPickupLocation] = useState('')
+  const [locationCoords, setLocationCoords] = useState(null)
+  const [locationStatus, setLocationStatus] = useState('idle')
   const [specificLocation, setSpecificLocation] = useState('')
   const [price, setPrice] = useState('')
   const [minOrder, setMinOrder] = useState('')
@@ -38,16 +41,52 @@ export default function PostWastePage() {
   const [submitMsg, setSubmitMsg] = useState(null) // { type: 'ok'|'err', text: string }
 
   // ── Geocode lat/lng ──────────────────────────────────
-  const getLatLng = useCallback(() => {
-    return new Promise((resolve) => {
-      if (!navigator.geolocation) return resolve({ lat: -1.2921, lng: 36.8219 })
+  const getCurrentPosition = useCallback(() => {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('Location is not supported by this browser.'))
       navigator.geolocation.getCurrentPosition(
         (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => resolve({ lat: -1.2921, lng: 36.8219 }), // Nairobi default
-        { timeout: 5000 }
+        () => reject(new Error('Location permission was not granted.')),
+        { enableHighAccuracy: true, timeout: 10000 }
       )
     })
   }, [])
+
+  async function handleUseCurrentLocation() {
+    setLocationStatus('requesting')
+    try {
+      const current = await getCurrentPosition()
+      const location = await updateUserLocation(current)
+      setLocationCoords(current)
+      setPickupLocation(location.locationMeta?.formattedAddress || 'Current location')
+      setLocationStatus('ready')
+    } catch (err) {
+      setLocationStatus('error')
+      setSubmitMsg({ type: 'err', text: err.message })
+    }
+  }
+
+  async function handleGeocodePickupLocation() {
+    const query = [specificLocation, pickupLocation].filter(Boolean).join(', ')
+    if (!query.trim()) {
+      setSubmitMsg({ type: 'err', text: 'Enter a pickup town, estate, or address first.' })
+      return null
+    }
+
+    setLocationStatus('searching')
+    try {
+      const location = await geocodePlace(query)
+      const coords = { lat: location.lat, lng: location.lng }
+      setLocationCoords(coords)
+      setPickupLocation(location.formattedAddress || pickupLocation)
+      setLocationStatus('ready')
+      return coords
+    } catch (err) {
+      setLocationStatus('error')
+      setSubmitMsg({ type: 'err', text: err.message })
+      return null
+    }
+  }
 
   // ── AI classify text ─────────────────────────────────
   async function handleClassify() {
@@ -104,7 +143,7 @@ export default function PostWastePage() {
 
     setSubmitting(true)
     try {
-      const { lat, lng } = await getLatLng()
+      const coords = locationCoords || await handleGeocodePickupLocation() || await getCurrentPosition()
 
       const res = await fetch(`${API_BASE}/api/listings`, {
         method: 'POST',
@@ -123,8 +162,8 @@ export default function PostWastePage() {
           priceUnit: 'negotiable',
           isNegotiable: true,
           photos,
-          latitude: lat,
-          longitude: lng,
+          latitude: coords.lat,
+          longitude: coords.lng,
           pickupAvailable: pickup,
           deliveryAvailable: delivery,
           deliveryRadius: 20,
@@ -137,7 +176,7 @@ export default function PostWastePage() {
 
       setSubmitMsg({ type: 'ok', text: 'Listing published successfully!' })
       // Reset form
-      setTitle(''); setDescription(''); setQuantity(''); setCondition('')
+      setTitle(''); setDescription(''); setQuantity(''); setCondition(''); setSpecificLocation('')
       setPhotos([]); setAiResult(null); setAiError('')
     } catch (err) {
       setSubmitMsg({ type: 'err', text: err.message })
@@ -188,10 +227,8 @@ export default function PostWastePage() {
           {/* Step 2 – Logistics */}
           <Step title="2. Logistics">
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="County">
-                <select className="input-base" value={county} onChange={(e) => setCounty(e.target.value)}>
-                  {counties.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
+              <Field label="Pickup area">
+                <input className="input-base" placeholder="Nairobi, Thika, Eldoret, Kampala..." value={pickupLocation} onChange={(e) => setPickupLocation(e.target.value)} />
               </Field>
               <Field label="Specific location">
                 <input className="input-base" placeholder="Industrial Area" value={specificLocation} onChange={(e) => setSpecificLocation(e.target.value)} />
@@ -200,6 +237,21 @@ export default function PostWastePage() {
                 <input className="input-base" type="date" />
               </Field>
             </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button type="button" className="btn-secondary flex items-center justify-center gap-2" onClick={handleGeocodePickupLocation} disabled={locationStatus === 'searching'}>
+                {locationStatus === 'searching' ? <Loader2 size={16} className="animate-spin" /> : <MapPin size={16} />}
+                Pin typed location
+              </button>
+              <button type="button" className="btn-secondary flex items-center justify-center gap-2" onClick={handleUseCurrentLocation} disabled={locationStatus === 'requesting'}>
+                {locationStatus === 'requesting' ? <Loader2 size={16} className="animate-spin" /> : <MapPin size={16} />}
+                Use my current location
+              </button>
+            </div>
+            {locationCoords && (
+              <div className="rounded-md border border-brand-mint bg-brand-foam px-3 py-2 text-xs text-brand-dark">
+                Location pinned: {locationCoords.lat.toFixed(5)}, {locationCoords.lng.toFixed(5)}
+              </div>
+            )}
             <div className="grid gap-3 sm:grid-cols-3">
               {['Pickup available', 'Delivery negotiable', 'Recurring supply'].map((item) => (
                 <label key={item} className="flex items-center gap-2 rounded-md border border-brand-mint bg-brand-foam px-3 py-2 text-sm text-brand-dark">
