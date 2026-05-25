@@ -12,6 +12,7 @@ import authRoutes from './routes/auth.js'
 import listingsRoutes from './routes/listings.js'
 import impactRoutes from './routes/impact.js'
 import insightsRoutes from './routes/insights.js'
+import geocodingRoutes from './routes/geocoding.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
 
 // ── Ensure critical environment variables are set ──────────────
@@ -161,6 +162,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/listings', listingsRoutes)
 app.use('/api/impact', impactRoutes)
 app.use('/api/insights', insightsRoutes)
+app.use('/api/geocoding', geocodingRoutes)
 
 // ── 404 + Error handler ───────────────────────────────────────
 app.use(notFound)

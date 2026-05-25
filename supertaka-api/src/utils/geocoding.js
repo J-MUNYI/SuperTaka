@@ -28,7 +28,7 @@ export async function reverseGeocode(lat, lng) {
       return emptyLocation()
     }
 
-    const url = `${OPENCAGE_BASE}?q=${lat}+${lng}&key=${key}&countrycode=ke&language=en&limit=1&no_annotations=1`
+    const url = `${OPENCAGE_BASE}?q=${lat}+${lng}&key=${key}&language=en&limit=1&no_annotations=1`
 
     const response = await fetch(url)
     if (!response.ok) throw new Error(`OpenCage HTTP ${response.status}`)
@@ -64,8 +64,8 @@ export async function forwardGeocode(placeName) {
     const key = process.env.OPENCAGE_API_KEY
     if (!key || key === 'your_opencage_key_here') return null
 
-    const encoded = encodeURIComponent(`${placeName}, Kenya`)
-    const url = `${OPENCAGE_BASE}?q=${encoded}&key=${key}&countrycode=ke&language=en&limit=1&no_annotations=1`
+    const encoded = encodeURIComponent(placeName)
+    const url = `${OPENCAGE_BASE}?q=${encoded}&key=${key}&language=en&limit=1&no_annotations=1`
 
     const response = await fetch(url)
     const data = await response.json()
