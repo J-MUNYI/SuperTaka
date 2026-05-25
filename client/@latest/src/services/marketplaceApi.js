@@ -2,7 +2,7 @@ import { listings as fallbackListings } from '../data/marketplace'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
 
-async function getAuthHeaders() {
+function getAuthHeaders() {
   const token = localStorage.getItem('supertaka_token')
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
@@ -15,6 +15,24 @@ function request(path, options = {}) {
   })
 }
 
+export function getSavedUserLocation() {
+  const savedUser = JSON.parse(localStorage.getItem('supertaka_user') || '{}')
+  const coordinates = savedUser?.location?.coordinates
+  const [lng, lat] = Array.isArray(coordinates) ? coordinates : []
+
+  if (!Number.isNaN(Number(lat)) && !Number.isNaN(Number(lng))) {
+    if (Number(lat) === 0 && Number(lng) === 0) return null
+
+    return {
+      lat: Number(lat),
+      lng: Number(lng),
+      locationMeta: savedUser.locationMeta || null,
+    }
+  }
+
+  return null
+}
+
 // ── Listings ────────────────────────────────────────────
 export async function getListings(params = {}) {
   const query = new URLSearchParams()
@@ -22,15 +40,10 @@ export async function getListings(params = {}) {
     if (v !== undefined && v !== null && v !== '') query.set(k, v)
   })
 
-  // Seed user location from localStorage (set at login / update-location)
-  const savedUser = JSON.parse(localStorage.getItem('supertaka_user') || '{}')
-  if (savedUser?.locationMeta?.county) query.set('county', savedUser.locationMeta.county)
-  if (savedUser?.location?.coordinates) {
-    const [lng, lat] = savedUser.location.coordinates
-    if (!isNaN(lat) && !isNaN(lng)) {
-      query.set('lat', String(lat))
-      query.set('lng', String(lng))
-    }
+  const savedLocation = getSavedUserLocation()
+  if (!query.has('lat') && !query.has('lng') && savedLocation) {
+    query.set('lat', String(savedLocation.lat))
+    query.set('lng', String(savedLocation.lng))
   }
 
   try {
@@ -40,6 +53,36 @@ export async function getListings(params = {}) {
   } catch {
     return { success: true, total: fallbackListings.length, page: 1, pages: 1, listings: fallbackListings }
   }
+}
+
+export async function updateUserLocation({ lat, lng }) {
+  const res = await request('/api/auth/update-location', {
+    method: 'PATCH',
+    body: JSON.stringify({ latitude: lat, longitude: lng }),
+  })
+  const data = await res.json()
+  if (!res.ok || !data.success) throw new Error(data.message || 'Could not update your location.')
+
+  const savedUser = JSON.parse(localStorage.getItem('supertaka_user') || '{}')
+  const nextUser = {
+    ...savedUser,
+    location: { type: 'Point', coordinates: [lng, lat] },
+    locationMeta: data.locationMeta,
+  }
+  localStorage.setItem('supertaka_user', JSON.stringify(nextUser))
+
+  return {
+    lat,
+    lng,
+    locationMeta: data.locationMeta,
+  }
+}
+
+export async function geocodePlace(query) {
+  const res = await request(`/api/geocoding/forward?q=${encodeURIComponent(query)}`)
+  const data = await res.json()
+  if (!res.ok || !data.success) throw new Error(data.message || 'Location not found.')
+  return data.location
 }
 
 // ── Impact stats ────────────────────────────────────────
