@@ -29,11 +29,17 @@ export default function MarketplacePage() {
         <MarketplaceFilters
           county={marketplace.county}
           isOpen={filtersOpen}
+          locationQuery={marketplace.locationQuery}
+          locationStatus={marketplace.locationStatus}
           onClose={() => setFiltersOpen(false)}
+          onLocationSearch={marketplace.searchLocation}
+          onUseMyLocation={marketplace.requestUserLocation}
           setCounty={marketplace.setCounty}
+          setLocationQuery={marketplace.setLocationQuery}
           setType={marketplace.setType}
           setVolume={marketplace.setVolume}
           type={marketplace.type}
+          userLocation={marketplace.userLocation}
           volume={marketplace.volume}
         />
         <div className="flex-1 px-4 py-4 min-h-0">
@@ -41,7 +47,7 @@ export default function MarketplacePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="text-sm font-semibold text-brand-darkest">
-                  {marketplace.filteredListings.length} results near you
+                  {marketplace.filteredListings.length} results {marketplace.userLocation ? 'near you' : 'available'}
                 </span>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {marketplace.activeFilters.length > 0 ? (
@@ -102,7 +108,12 @@ export default function MarketplacePage() {
             )}
           </div>
         </div>
-        <AiPanel selectedFilters={marketplace.activeFilters} topMatch={marketplace.filteredListings[0]} />
+        <AiPanel
+          listings={marketplace.filteredListings}
+          selectedFilters={marketplace.activeFilters}
+          topMatch={marketplace.filteredListings[0]}
+          userLocation={marketplace.userLocation}
+        />
       </section>
       <TestimonialsTabs />
     </>

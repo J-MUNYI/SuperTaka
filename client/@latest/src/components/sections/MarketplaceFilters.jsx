@@ -1,4 +1,4 @@
-import { SlidersHorizontal, X } from 'lucide-react'
+import { Loader2, LocateFixed, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 import { counties, volumeOptions, wasteTypes } from '../../data/marketplace'
 
 const tagTone = {
@@ -12,13 +12,22 @@ const tagTone = {
 export default function MarketplaceFilters({
   county,
   isOpen,
+  locationQuery,
+  locationStatus,
   onClose,
+  onLocationSearch,
+  onUseMyLocation,
   setCounty,
+  setLocationQuery,
   setType,
   setVolume,
   type,
+  userLocation,
   volume,
 }) {
+  const isLocating = locationStatus === 'requesting' || locationStatus === 'searching'
+  const locationLabel = userLocation?.locationMeta?.formattedAddress || userLocation?.locationMeta?.county
+
   return (
     <aside
       className={`${
@@ -52,6 +61,49 @@ export default function MarketplaceFilters({
         ))}
       </FilterGroup>
       <FilterGroup label="Location">
+        <div className="grid w-full gap-2">
+          <div className="flex overflow-hidden rounded-md border border-brand-leaf bg-white">
+            <input
+              className="min-w-0 flex-1 px-2.5 py-2 text-xs text-brand-dark outline-none placeholder:text-stone-400"
+              value={locationQuery}
+              onChange={(event) => setLocationQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') onLocationSearch()
+              }}
+              placeholder="Search any town or area"
+            />
+            <button
+              type="button"
+              className="grid w-9 place-items-center text-brand-light hover:bg-brand-foam"
+              onClick={onLocationSearch}
+              aria-label="Search location"
+              disabled={isLocating}
+            >
+              {locationStatus === 'searching' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
+            </button>
+          </div>
+          <button
+            type="button"
+            className="tag border-brand-leaf bg-white text-brand-light"
+            onClick={onUseMyLocation}
+            disabled={isLocating}
+          >
+            {locationStatus === 'requesting' ? <Loader2 size={13} className="animate-spin" /> : <LocateFixed size={13} />}
+            Use my location
+          </button>
+          {locationLabel && (
+            <div className="inline-flex items-start gap-1.5 rounded-md border border-brand-mint bg-white px-2 py-1.5 text-[10px] leading-4 text-brand-dark">
+              <MapPin size={12} className="mt-0.5 shrink-0 text-brand-light" />
+              <span>{locationLabel}</span>
+            </div>
+          )}
+          {locationStatus === 'denied' && (
+            <p className="text-[10px] leading-4 text-red-700">Location permission was not granted. You can still search a place manually.</p>
+          )}
+          {locationStatus === 'not_found' && (
+            <p className="text-[10px] leading-4 text-red-700">I could not find that place. Try a nearby town or fuller address.</p>
+          )}
+        </div>
         {['All counties', ...counties].map((item) => (
           <button
             key={item}
