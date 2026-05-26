@@ -1,3 +1,4 @@
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { Loader2, LocateFixed, MapPin, Search, SlidersHorizontal, X } from 'lucide-react'
 import { counties, volumeOptions, wasteTypes } from '../../data/marketplace'
 
@@ -104,15 +105,7 @@ export default function MarketplaceFilters({
             <p className="text-[10px] leading-4 text-red-700">I could not find that place. Try a nearby town or fuller address.</p>
           )}
         </div>
-        {['All counties', ...counties].map((item) => (
-          <button
-            key={item}
-            onClick={() => setCounty(item)}
-            className={`tag border-brand-leaf ${county === item ? 'tag-active' : 'bg-white text-brand-light'}`}
-          >
-            {item}
-          </button>
-        ))}
+        <CountySelect county={county} setCounty={setCounty} />
       </FilterGroup>
       <FilterGroup label="Volume">
         {volumeOptions.map((item) => (
@@ -134,6 +127,88 @@ function FilterGroup({ label, children }) {
     <div className="mb-5">
       <div className="text-xs font-medium text-brand-dark mb-2">{label}</div>
       <div className="flex flex-wrap gap-1.5">{children}</div>
+    </div>
+  )
+}
+
+function CountySelect({ county, setCounty }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const containerRef = useRef(null)
+
+  const filteredCounties = useMemo(() => {
+    const allOptions = ['All counties', ...counties]
+    if (!search) return allOptions
+    return allOptions.filter(c => c.toLowerCase().includes(search.toLowerCase()))
+  }, [search])
+
+  const selected = county || 'All counties'
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setIsOpen(false)
+      }
+    }
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [isOpen])
+
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setIsOpen(false)
+    }
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscape)
+    }
+    return () => document.removeEventListener('keydown', handleEscape)
+  }, [isOpen])
+
+  return (
+    <div className="relative mt-1" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex w-full items-center justify-between rounded-md border border-brand-leaf bg-white px-2.5 py-2 text-xs text-brand-dark hover:bg-brand-pale"
+      >
+        <span className="truncate">{selected}</span>
+        <svg className={`h-3 w-3 text-brand-light transition-transform ${isOpen ? 'rotate-180' : ''}`} viewBox="0 0 12 12" fill="none" stroke="currentColor">
+          <path d="M3 4.5L6 7.5L9 4.5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {isOpen && (
+        <div className="absolute left-0 top-full z-20 mt-1 w-full rounded-md border border-brand-mint bg-white shadow-md max-h-60 overflow-y-auto">
+          <div className="p-2">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search county..."
+              className="w-full rounded-md border border-brand-leaf bg-white px-2 py-1.5 text-xs text-brand-dark outline-none placeholder:text-stone-400"
+              autoFocus
+            />
+          </div>
+          <div className="max-h-48 overflow-y-auto px-1 pb-1">
+            {filteredCounties.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => { setCounty(c); setIsOpen(false); setSearch('') }}
+                className={`w-full truncate rounded px-2.5 py-1.5 text-left text-xs hover:bg-brand-pale ${
+                  county === c ? 'bg-brand-mint text-brand-darkest font-medium' : 'text-brand-dark'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+            {filteredCounties.length === 0 && (
+              <p className="px-2.5 py-2 text-[10px] text-stone-500">No counties found</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
