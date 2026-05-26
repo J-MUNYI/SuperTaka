@@ -1,7 +1,7 @@
 /**
  * Geocoding utilities for SuperTaka
  *
- * Uses OpenCage Geocoding API (free tier: 2,500 req/day — plenty for MVP)
+ * Uses OpenCage Geocoding API 
  * Sign up at: https://opencagedata.com/api
  *
  * Why OpenCage over Google Maps?
