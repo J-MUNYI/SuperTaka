@@ -22,13 +22,21 @@ export async function reverseGeocode(lat, lng) {
   try {
     const key = process.env.OPENCAGE_API_KEY
 
+    // Validate numeric inputs
+    const latitude = Number(lat)
+    const longitude = Number(lng)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      console.warn('Geocoding: invalid coordinates provided')
+      return emptyLocation()
+    }
+
     // If no key configured, return graceful fallback
     if (!key || key === 'your_opencage_key_here') {
       console.warn('⚠️  OPENCAGE_API_KEY not set — location metadata will be empty')
       return emptyLocation()
     }
 
-    const url = `${OPENCAGE_BASE}?q=${lat}+${lng}&key=${key}&language=en&limit=1&no_annotations=1`
+    const url = `${OPENCAGE_BASE}?q=${latitude}%20${longitude}&key=${key}&language=en&limit=1&no_annotations=1`
 
     const response = await fetch(url)
     if (!response.ok) throw new Error(`OpenCage HTTP ${response.status}`)
@@ -68,6 +76,9 @@ export async function forwardGeocode(placeName) {
     const url = `${OPENCAGE_BASE}?q=${encoded}&key=${key}&language=en&limit=1&no_annotations=1`
 
     const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(`OpenCage HTTP ${response.status}`)
+    }
     const data = await response.json()
 
     if (!data.results?.length) return null
