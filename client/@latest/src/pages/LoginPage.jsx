@@ -40,8 +40,8 @@ const BoxReveal = ({ children, width = 'fit-content', boxColor, duration, overfl
         transition={{ duration: duration ?? 0.5, delay: 0.25 }}
       >
         {children}
-</Motion.div>
-        <Motion.div
+      </Motion.div>
+      <Motion.div
         variants={{ hidden: { left: 0 }, visible: { left: '100%' } }}
         initial='hidden'
         animate={slideControls}
@@ -71,7 +71,7 @@ const OrbitingCircles = ({ className, children, reverse = false, duration = 20, 
           className='pointer-events-none absolute inset-0 size-full'
         >
           <circle
-            className='stroke-brand-leaf/20 stroke-1'
+            className='stroke-brand-mint/30 stroke-1'
             cx='50%'
             cy='50%'
             r={radius}
@@ -79,23 +79,22 @@ const OrbitingCircles = ({ className, children, reverse = false, duration = 20, 
           />
         </svg>
       )}
-      <section
-        style={{
-          '--duration': duration,
-          '--radius': radius,
-          '--delay': -delay,
-        }}
-        className={`absolute flex size-full transform-gpu animate-orbit items-center justify-center rounded-full border bg-brand/10 [animation-delay:calc(var(--delay)*1000ms)] ${
-          reverse ? '[animation-direction:reverse]' : ''
+      <Motion.section
+        className={`absolute flex size-full transform-gpu items-center justify-center rounded-full border border-brand-mint/20 ${
+          reverse ? 'animate-orbit-reverse' : 'animate-orbit'
         } ${className || ''}`}
+        style={{
+          animationDuration: `${duration}s`,
+          animationDelay: `${delay}s`,
+        }}
       >
         {children}
-      </section>
+      </Motion.section>
     </>
   )
 }
 
-const TechOrbitDisplay = ({ iconsArray, text = 'SuperTaka' }) => {
+const TechOrbitDisplay = ({ iconsArray, text = 'Supertaka' }) => {
   return (
     <section className='relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-lg'>
       <span className='pointer-events-none whitespace-pre-wrap bg-gradient-to-b from-brand-dark to-brand-accent/80 bg-clip-text text-center text-7xl font-semibold leading-none text-transparent'>
@@ -205,36 +204,36 @@ export default function LoginPage() {
   }
 
   const orbitIcons = [
-    { component: () => <SuperTakaAiGreenCap size={40} />, duration: 20, delay: -5, radius: 120, path: false },
-    { component: () => <SuperTakaLogoFull className="h-10 w-10" />, duration: 25, delay: -3, radius: 150, path: false, reverse: true },
-    { component: () => <div className="text-xs font-bold text-brand-leaf">AI</div>, duration: 30, delay: -10, radius: 80, path: false },
+    { component: () => <SuperTakaAiGreenCap size={56} />, duration: 25, delay: -5, radius: 120, path: true },
+    { component: () => <SuperTakaLogoFull className="h-14 w-14" />, duration: 30, delay: -3, radius: 180, path: true, reverse: true },
+    { component: () => <SuperTakaAiGreenCap size={48} />, duration: 35, delay: -10, radius: 90, path: true },
   ]
 
   return (
-    <section className="min-h-screen bg-brand-dark px-4 py-8 text-white sm:px-6">
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-8 lg:grid-cols-[1fr_420px]">
-        {/* Left: Animated orbit display */}
-        <div className="hidden lg:flex h-full w-full items-center justify-center">
-          <div className="relative h-[500px] w-[500px]">
-            <TechOrbitDisplay iconsArray={orbitIcons} text="SuperTaka" />
-          </div>
+    <section className="flex min-h-screen w-full flex-col lg:flex-row">
+      {/* Left side - Orbital animation with #004526 gradient - 50% */}
+      <div className="flex w-full items-center justify-center bg-gradient-to-br from-[#004526] via-[#005a30] to-[#006400] p-4 lg:w-1/2 lg:p-8">
+        <div className="relative aspect-square w-full max-w-[500px]">
+          <TechOrbitDisplay iconsArray={orbitIcons} text="Supertaka" />
         </div>
+      </div>
 
-        {/* Right: Form */}
-        <form className="rounded-lg border border-brand-light bg-white p-5 text-brand-darkest shadow-xl w-full" onSubmit={handleSubmit}>
-          <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-            <div className="mb-5">
-              <div className="text-xs uppercase tracking-[0.2em] text-brand-accent mb-2">
+      {/* Right side - Login form with #006400 background - 50% full bleed */}
+      <div className="flex w-full flex-col items-center justify-center bg-gradient-to-br from-[#006400] via-[#005a30] to-[#004526] p-4 lg:w-1/2 lg:p-8">
+        <form className="w-full px-4 md:px-8 lg:px-12" onSubmit={handleSubmit}>
+          <BoxReveal boxColor='#97C459' duration={0.3}>
+            <div className="mb-8">
+              <div className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-mint">
                 {isSignUp ? 'New to SuperTaka' : 'Welcome back'}
               </div>
-              <h2 className="font-display text-2xl font-bold">
+              <h2 className="font-display text-3xl font-bold text-white">
                 {isSignUp ? 'Create your account' : 'Sign in'}
               </h2>
             </div>
           </BoxReveal>
 
           {loginError && (
-            <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
+            <BoxReveal boxColor='#97C459' duration={0.3}>
               <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
                 {loginError}
               </div>
@@ -244,13 +243,13 @@ export default function LoginPage() {
           {/* Sign Up extras */}
           {isSignUp && (
             <>
-              <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-                <label className="grid gap-2 text-sm font-medium text-brand-dark">
+              <BoxReveal boxColor='#97C459' duration={0.3}>
+                <label className="grid gap-2 text-sm font-medium text-white">
                   Full name
-                  <span className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-accent" size={16} />
+                  <span className="relative block">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-mint" size={18} />
                     <input
-                      className="input-base pl-9"
+                      className="w-full rounded-md border border-brand-mint/50 bg-white/10 px-10 py-2.5 text-sm text-white placeholder:text-white/60 outline-none focus:border-brand-mint focus:ring-1 focus:ring-brand-mint transition-colors"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -258,17 +257,17 @@ export default function LoginPage() {
                       required
                     />
                   </span>
-                  {errors.name && <p className="text-red-500 text-xs">{errors.name}</p>}
+                  {errors.name && <p className="text-red-300 text-xs mt-1">{errors.name}</p>}
                 </label>
               </BoxReveal>
 
-              <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-                <label className="mt-3 grid gap-2 text-sm font-medium text-brand-dark">
-                  Mobile number <span className="text-stone-400 font-normal">(optional)</span>
-                  <span className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-accent" size={16} />
+              <BoxReveal boxColor='#97C459' duration={0.3}>
+                <label className="mt-4 grid gap-2 text-sm font-medium text-white">
+                  Mobile number <span className="font-normal text-white/60">(optional)</span>
+                  <span className="relative block">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-mint" size={18} />
                     <input
-                      className="input-base pl-9"
+                      className="w-full rounded-md border border-brand-mint/50 bg-white/10 px-10 py-2.5 text-sm text-white placeholder:text-white/60 outline-none focus:border-brand-mint focus:ring-1 focus:ring-brand-mint transition-colors"
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
@@ -278,13 +277,13 @@ export default function LoginPage() {
                 </label>
               </BoxReveal>
 
-              <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-                <label className="mt-3 grid gap-2 text-sm font-medium text-brand-dark">
-                  Business name <span className="text-stone-400 font-normal">(optional)</span>
-                  <span className="relative">
-                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-accent" size={16} />
+              <BoxReveal boxColor='#97C459' duration={0.3}>
+                <label className="mt-4 grid gap-2 text-sm font-medium text-white">
+                  Business name <span className="font-normal text-white/60">(optional)</span>
+                  <span className="relative block">
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-mint" size={18} />
                     <input
-                      className="input-base pl-9"
+                      className="w-full rounded-md border border-brand-mint/50 bg-white/10 px-10 py-2.5 text-sm text-white placeholder:text-white/60 outline-none focus:border-brand-mint focus:ring-1 focus:ring-brand-mint transition-colors"
                       type="text"
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
@@ -294,17 +293,17 @@ export default function LoginPage() {
                 </label>
               </BoxReveal>
 
-              <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-                <div className="mt-3 grid gap-2">
-                  <label className="text-sm font-medium text-brand-dark">I am a …</label>
+              <BoxReveal boxColor='#97C459' duration={0.3}>
+                <div className="mt-4 grid gap-2">
+                  <label className="text-sm font-medium text-white">I am a …</label>
                   <div className="flex gap-2">
                     {['generator', 'buyer', 'both'].map((r) => (
                       <button
                         key={r}
                         type="button"
                         onClick={() => setRole(r)}
-                        className={`flex-1 rounded-md px-3 py-2 text-xs font-medium border transition-colors ${
-                          role === r ? 'bg-brand text-white border-brand' : 'bg-white text-brand-dark border-brand-pale hover:border-brand-light'
+                        className={`flex-1 rounded-md px-3 py-2.5 text-xs font-medium border transition-colors ${
+                          role === r ? 'bg-brand-dark text-white border-brand-mint' : 'bg-white/10 text-white border-brand-mint/50 hover:border-brand-mint'
                         }`}
                       >
                         {r === 'generator' ? 'Waste generator' : r === 'buyer' ? 'Buyer / recycler' : 'Both'}
@@ -317,13 +316,13 @@ export default function LoginPage() {
           )}
 
           {/* Email */}
-          <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-            <label className="mt-3 grid gap-2 text-sm font-medium text-brand-dark">
+          <BoxReveal boxColor='#97C459' duration={0.3}>
+            <label className="mt-4 grid gap-2 text-sm font-medium text-white">
               Email
-              <span className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-accent" size={16} />
+              <span className="relative block">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-mint" size={18} />
                 <input
-                  className="input-base pl-9"
+                  className="w-full rounded-md border border-brand-mint/50 bg-white/10 px-10 py-2.5 text-sm text-white placeholder:text-white/60 outline-none focus:border-brand-mint focus:ring-1 focus:ring-brand-mint transition-colors"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -331,19 +330,19 @@ export default function LoginPage() {
                   required
                 />
               </span>
-              {errors.email && <p className="text-red-500 text-xs">{errors.email}</p>}
+              {errors.email && <p className="text-red-300 text-xs mt-1">{errors.email}</p>}
             </label>
           </BoxReveal>
 
           {/* Password */}
-          <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-            <label className="mt-4 grid gap-2 text-sm font-medium text-brand-dark">
+          <BoxReveal boxColor='#97C459' duration={0.3}>
+            <label className="mt-4 grid gap-2 text-sm font-medium text-white">
               Password
-              <span className="text-stone-400 font-normal">{isSignUp ? ' — min 6 characters' : ''}</span>
-              <span className="relative">
-                <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-accent" size={16} />
+              <span className="font-normal text-white/60">{isSignUp ? ' — min 6 characters' : ''}</span>
+              <span className="relative block">
+                <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-mint" size={18} />
                 <input
-                  className="input-base pl-9 pr-10"
+                  className="w-full rounded-md border border-brand-mint/50 bg-white/10 px-10 pr-10 py-2.5 text-sm text-white placeholder:text-white/60 outline-none focus:border-brand-mint focus:ring-1 focus:ring-brand-mint transition-colors"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -354,34 +353,32 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-brand-accent hover:text-brand-light transition-colors"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-brand-mint hover:text-white transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </span>
-              {errors.password && <p className="text-red-500 text-xs">{errors.password}</p>}
+              {errors.password && <p className="text-red-300 text-xs mt-1">{errors.password}</p>}
             </label>
           </BoxReveal>
 
-          <BoxReveal boxColor='var(--skeleton)' duration={0.3} overflow='visible'>
+          <BoxReveal boxColor='#97C459' duration={0.3} overflow='visible'>
             <button
               type="submit"
-              className="bg-gradient-to-br relative group/btn from-zinc-200 dark:from-zinc-900 dark:to-zinc-900 to-zinc-200 block dark:bg-zinc-800 w-full text-black dark:text-white rounded-md h-10 font-medium shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:shadow-[0px_1px_0px_0px_var(--zinc-800)_inset,0px_-1px_0px_0px_var(--zinc-800)_inset] outline-hidden hover:cursor-pointer mt-5 flex items-center justify-center gap-2"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-white/20 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-white/30 disabled:opacity-50"
               disabled={loading}
             >
               {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Enter marketplace'}
               {!loading && <ArrowRight size={16} />}
-              <span className="group-hover/btn:opacity-100 block transition duration-500 opacity-0 absolute h-px w-full -bottom-px inset-x-0 bg-gradient-to-r from-transparent via-cyan-500 to-transparent" />
-              <span className="group-hover/btn:opacity-100 blur-sm block transition duration-500 opacity-0 absolute h-px w-1/2 mx-auto -bottom-px inset-x-10 bg-gradient-to-r from-transparent via-indigo-500 to-transparent" />
             </button>
           </BoxReveal>
 
-          <BoxReveal boxColor='var(--skeleton)' duration={0.3}>
-            <div className="mt-4 text-center hover:cursor-pointer">
+          <BoxReveal boxColor='#97C459' duration={0.3}>
+            <div className="mt-6 text-center">
               <button
                 type="button"
-                className="text-sm text-blue-500 hover:cursor-pointer outline-hidden"
+                className="text-sm text-brand-mint hover:underline"
                 onClick={() => { setMode(isSignUp ? 'signin' : 'signup'); setLoginError('') }}
               >
                 {isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
