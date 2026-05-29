@@ -72,10 +72,12 @@
 /* Orbit animation */
 .animate-orbit {
   animation: orbit linear infinite;
+  transform-origin: center center;
 }
 
 .animate-orbit-reverse {
   animation: orbit-reverse linear infinite;
+  transform-origin: center center;
 }
 
 @keyframes orbit {

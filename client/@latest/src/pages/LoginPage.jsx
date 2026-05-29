@@ -79,17 +79,31 @@ const OrbitingCircles = ({ className, children, reverse = false, duration = 20, 
           />
         </svg>
       )}
-      <Motion.section
-        className={`absolute flex size-full transform-gpu items-center justify-center rounded-full border border-brand-mint/20 ${
-          reverse ? 'animate-orbit-reverse' : 'animate-orbit'
-        } ${className || ''}`}
+      <Motion.div
+        className={`${reverse ? 'animate-orbit-reverse' : 'animate-orbit'}`}
         style={{
           animationDuration: `${duration}s`,
           animationDelay: `${delay}s`,
+          width: `${radius * 2}px`,
+          height: `${radius * 2}px`,
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          marginLeft: `${-radius}px`,
+          marginTop: `${-radius}px`,
         }}
       >
-        {children}
-      </Motion.section>
+        <div className={`absolute ${className || ''}`} style={{
+          width: '64px',
+          height: '64px',
+          top: 0,
+          left: '50%',
+          marginLeft: '-32px',
+          marginTop: '-32px',
+        }}>
+          {children}
+        </div>
+      </Motion.div>
     </>
   )
 }
@@ -97,7 +111,7 @@ const OrbitingCircles = ({ className, children, reverse = false, duration = 20, 
 const TechOrbitDisplay = ({ iconsArray, text = 'Supertaka' }) => {
   return (
     <section className='relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-lg'>
-      <span className='pointer-events-none whitespace-pre-wrap bg-gradient-to-b from-brand-dark to-brand-accent/80 bg-clip-text text-center text-7xl font-semibold leading-none text-transparent'>
+      <span className='pointer-events-none whitespace-pre-wrap bg-gradient-to-b from-brand-dark to-brand-accent bg-clip-text text-center text-7xl font-semibold leading-none text-transparent'>
         {text}
       </span>
 
@@ -204,23 +218,22 @@ export default function LoginPage() {
   }
 
   const orbitIcons = [
-    { component: () => <SuperTakaAiGreenCap size={56} />, duration: 25, delay: -5, radius: 120, path: true },
-    { component: () => <SuperTakaLogoFull className="h-14 w-14" />, duration: 30, delay: -3, radius: 180, path: true, reverse: true },
-    { component: () => <SuperTakaAiGreenCap size={48} />, duration: 35, delay: -10, radius: 90, path: true },
+    { component: () => <SuperTakaLogoFull className="h-14 w-14" />, duration: 20, delay: -10, radius: 180, path: true },
+    { component: () => <SuperTakaAiGreenCap size={56} />, duration: 25, delay: -5, radius: 120, path: true, reverse: true },
   ]
 
   return (
     <section className="flex min-h-screen w-full flex-col lg:flex-row">
-      {/* Left side - Orbital animation with #004526 gradient - 50% */}
-      <div className="flex w-full items-center justify-center bg-gradient-to-br from-[#004526] via-[#005a30] to-[#006400] p-4 lg:w-1/2 lg:p-8">
+      {/* Left side - Orbital animation with brand colors - 50% */}
+      <div className="flex w-full items-center justify-center bg-gradient-to-br from-brand-dark via-brand-mid to-brand-dark p-8 lg:w-1/2 lg:border-r lg:border-brand-mint/20">
         <div className="relative aspect-square w-full max-w-[500px]">
           <TechOrbitDisplay iconsArray={orbitIcons} text="Supertaka" />
         </div>
       </div>
 
-      {/* Right side - Login form with #006400 background - 50% full bleed */}
-      <div className="flex w-full flex-col items-center justify-center bg-gradient-to-br from-[#006400] via-[#005a30] to-[#004526] p-4 lg:w-1/2 lg:p-8">
-        <form className="w-full px-4 md:px-8 lg:px-12" onSubmit={handleSubmit}>
+      {/* Right side - Login form with brand colors - 50% full bleed */}
+      <div className="flex w-full flex-col items-center justify-center bg-gradient-to-br from-brand-mid via-brand-dark to-brand-dark p-8 lg:w-1/2">
+        <form className="w-full max-w-md" onSubmit={handleSubmit}>
           <BoxReveal boxColor='#97C459' duration={0.3}>
             <div className="mb-8">
               <div className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-mint">
@@ -233,7 +246,7 @@ export default function LoginPage() {
           </BoxReveal>
 
           {loginError && (
-            <BoxReveal boxColor='#97C459' duration={0.3}>
+            <BoxReveal boxColor='#ef4444' duration={0.3}>
               <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
                 {loginError}
               </div>
@@ -303,7 +316,7 @@ export default function LoginPage() {
                         type="button"
                         onClick={() => setRole(r)}
                         className={`flex-1 rounded-md px-3 py-2.5 text-xs font-medium border transition-colors ${
-                          role === r ? 'bg-brand-dark text-white border-brand-mint' : 'bg-white/10 text-white border-brand-mint/50 hover:border-brand-mint'
+                          role === r ? 'bg-brand-dark text-brand-pale border-brand-mint' : 'bg-white/10 text-white border-brand-mint/50 hover:border-brand-mint'
                         }`}
                       >
                         {r === 'generator' ? 'Waste generator' : r === 'buyer' ? 'Buyer / recycler' : 'Both'}
@@ -366,7 +379,7 @@ export default function LoginPage() {
           <BoxReveal boxColor='#97C459' duration={0.3} overflow='visible'>
             <button
               type="submit"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-white/20 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-white/30 disabled:opacity-50"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-gradient-to-r from-brand-leaf to-brand-mint px-4 py-3 text-sm font-medium text-brand-dark transition-all hover:brightness-110 disabled:opacity-50"
               disabled={loading}
             >
               {loading ? 'Please wait…' : isSignUp ? 'Create account' : 'Enter marketplace'}
