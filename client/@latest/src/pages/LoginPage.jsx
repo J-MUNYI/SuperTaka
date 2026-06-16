@@ -174,7 +174,7 @@ export default function LoginPage() {
     return Object.keys(currentErrors).length === 0
   }, [email, password, name, isSignUp])
 
-  async function handleSubmit(e) {
+async function handleSubmit(e) {
     e.preventDefault()
     setLoginError('')
 
@@ -198,13 +198,12 @@ export default function LoginPage() {
         const res = await fetch(`${API_BASE}/api/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify(payload),
         })
         const data = await res.json()
         if (!res.ok || !data.success) throw new Error(data.message || `Register failed (${res.status})`)
 
-        localStorage.setItem('supertaka_token', data.token)
-        localStorage.setItem('supertaka_user', JSON.stringify(data.user))
         navigate('/marketplace')
       } else {
         await signIn(email, password)

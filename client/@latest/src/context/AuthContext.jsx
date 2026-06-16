@@ -8,30 +8,29 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [isReady, setIsReady] = useState(false)
 
-  // ── Re-hydrate user from persisted JWT on mount ───────
+  // ── Re-hydrate user from session on mount ───────
   useEffect(() => {
     let cancelled = false
-    const token = localStorage.getItem('supertaka_token')
 
     async function loadUser() {
-      if (!token) {
-        if (!cancelled) setIsReady(true)
-        return
-      }
-
       try {
+        // Token is now in HTTP-only cookie, sent automatically with credentials
         const res = await fetch(`${API_BASE}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
         })
-        if (!res.ok) throw new Error('Session expired')
+        if (!res.ok) {
+          if (!cancelled) setIsReady(true)
+          return
+        }
         const data = await res.json()
 
         if (!cancelled && data.success) {
           setUser(data.user)
+          // Optional: cache user data for offline access
           localStorage.setItem('supertaka_user', JSON.stringify(data.user))
         }
       } catch {
-        discardToken()
+        // Not authenticated - that's okay
       } finally {
         if (!cancelled) setIsReady(true)
       }
@@ -41,24 +40,8 @@ export function AuthProvider({ children }) {
     return () => { cancelled = true }
   }, [])
 
-  // ── Sign in (real API call, no mock/fallback) ─────────
+  // ── Sign in ──────────────────────────────────────
   const signIn = useCallback(async (email, password) => {
-    const token = localStorage.getItem('supertaka_token')
-    // Re-use existing session if token is still valid
-    if (token) {
-      try {
-        const res = await fetch(`${API_BASE}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (res.ok) {
-          const data = await res.json()
-          setUser(data.user)
-          localStorage.setItem('supertaka_user', JSON.stringify(data.user))
-          return data.user
-        }
-      } catch { /* fall through to fresh login */ }
-    }
-
     const res = await fetch(`${API_BASE}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -69,15 +52,22 @@ export function AuthProvider({ children }) {
     const data = await res.json()
     if (!res.ok || !data.success) throw new Error(data.message || 'Login failed')
 
-    localStorage.setItem('supertaka_token', data.token)
-    localStorage.setItem('supertaka_user', JSON.stringify(data.user))
     setUser(data.user)
+    localStorage.setItem('supertaka_user', JSON.stringify(data.user))
     return data.user
   }, [])
 
-  // ── Sign out ──────────────────────────────────────────
-  const signOut = useCallback(() => {
-    discardToken()
+  // ── Sign out ──────────────────────────────────────
+  const signOut = useCallback(async () => {
+    // Optional: call logout endpoint to clear server-side session
+    try {
+      await fetch(`${API_BASE}/api/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+    } catch { /* ignore */ }
+
+    localStorage.removeItem('supertaka_user')
     setUser(null)
   }, [])
 
@@ -96,9 +86,4 @@ export function useAuth() {
     throw new Error('useAuth must be used inside AuthProvider')
   }
   return context
-}
-
-function discardToken() {
-  localStorage.removeItem('supertaka_token')
-  localStorage.removeItem('supertaka_user')
 }
