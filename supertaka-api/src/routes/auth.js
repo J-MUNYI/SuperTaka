@@ -6,6 +6,7 @@ import {
   getMe,
   updateLocation,
   updateProfile,
+  logout,
 } from '../controllers/authController.js'
 
 const router = Router()
@@ -16,6 +17,7 @@ router.post('/login', login)
 
 // Protected
 router.get('/me', protect, getMe)
+router.post('/logout', protect, logout)
 router.patch('/update-location', protect, updateLocation)
 router.patch('/update-profile', protect, updateProfile)
 

@@ -4,13 +4,16 @@ import User from '../models/User.js'
 /**
  * Protect middleware
  * Attaches req.user if token is valid
+ * Checks HTTP-only cookie first, then Authorization header for backward compatibility
  */
 export async function protect(req, res, next) {
   try {
     let token
 
-    // Check Authorization header first, then cookie
-    if (req.headers.authorization?.startsWith('Bearer ')) {
+    // Check HTTP-only cookie first (preferred), then Authorization header
+    if (req.cookies?.token) {
+      token = req.cookies.token
+    } else if (req.headers.authorization?.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1]
     }
 

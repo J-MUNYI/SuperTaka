@@ -6,6 +6,7 @@ import morgan from 'morgan'
 import rateLimit from 'express-rate-limit'
 import mongoose from 'mongoose'
 import xss from 'xss'
+import cookieParser from 'cookie-parser'
 
 import connectDB from './config/db.js'
 import authRoutes from './routes/auth.js'
@@ -18,7 +19,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js'
 // ── Ensure critical environment variables are set ──────────────
 function assertRequiredEnv() {
   const required = ['MONGODB_URI', 'JWT_SECRET']
-  // Optional but recommended: OPENCAGE_API_KEY, CLOUDINARY_API_KEY/SECRET, ANTHROPIC_API_KEY, etc.
+  // Optional but recommended: OPENCAGE_API_KEY, CLOUDINARY_API_KEY/SECRET, ANTHROPIC_API_KEY, ...
   const optional = ['CLIENT_URL', 'OPENCAGE_API_KEY', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']
   const missingRequired = required.filter((k) => !process.env[k])
   if (missingRequired.length) {
@@ -70,6 +71,9 @@ app.use(
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   })
 )
+
+// ── Cookie parser ─────────────────────────────────────────────
+app.use(cookieParser())
 
 // ── XSS sanitization on ALL request bodies ──────────────────
 // Runs after express.json — strips HTML/script tags from string values

@@ -3,13 +3,18 @@ import { generateToken } from '../utils/jwt.js'
 import { reverseGeocode } from '../utils/geocoding.js'
 
 /**
- * Build the standard auth response object
+ * Build the standard auth response object and set HTTP-only cookie
  */
-function authResponse(user) {
+function sendTokenResponse(res, user) {
   const token = generateToken(user._id)
+  res.cookie('token', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  })
   return {
     success: true,
-    token,
     user: user.toPublicJSON(),
   }
 }
@@ -80,7 +85,7 @@ export async function register(req, res, next) {
       ...locationData,
     })
 
-    res.status(201).json(authResponse(user))
+    res.status(201).json(sendTokenResponse(res, user))
   } catch (err) {
     next(err)
   }
@@ -110,7 +115,7 @@ export async function login(req, res, next) {
       })
     }
 
-    res.status(200).json(authResponse(user))
+    res.status(200).json(sendTokenResponse(res, user))
   } catch (err) {
     next(err)
   }
@@ -178,4 +183,16 @@ export async function updateProfile(req, res, next) {
   } catch (err) {
     next(err)
   }
+}
+
+// ─────────────────────────────────────────────────────────────
+// POST /api/auth/logout  (protected)
+// ─────────────────────────────────────────────────────────────
+export function logout(req, res) {
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+  })
+  res.status(200).json({ success: true, message: 'Logged out successfully' })
 }
