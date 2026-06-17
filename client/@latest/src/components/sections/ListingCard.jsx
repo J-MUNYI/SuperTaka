@@ -1,5 +1,8 @@
 import { BadgeCheck, Bookmark, CalendarClock, Eye, MapPin, MessageCircle, PackageCheck, Truck } from 'lucide-react'
 import LocationMap from './LocationMap'
+import { useNavigate } from 'react-router-dom'
+import { expressInterest } from '../services/marketplaceApi'
+import { useState } from 'react';
 
 const badgeTone = {
   agri: 'bg-brand-mint text-brand-dark',

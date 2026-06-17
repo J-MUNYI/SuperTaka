@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import { listings } from '../data/marketplace'
+import { useState, useEffect } from 'react'
+import { getMyListings } from '../services/marketplaceApi'
+import { useAuth } from '../context/AuthContext'
 import ListingCard from '../components/sections/ListingCard'
 
 export default function MyListingsPage() {
