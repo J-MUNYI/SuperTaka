@@ -6,6 +6,17 @@ import { useAuth } from '../context/AuthContext'
 import ListingCard from '../components/sections/ListingCard'
 
 export default function MyListingsPage() {
+  const [listings, setListings] = useState([])
+  const { user } = useAuth()
+
+  useEffect(() => {
+    if (user) {
+      getMyListings().then((data) => {
+        if (data.success) setListings(data.listings || [])
+      })
+    }
+  }, [user])
+
   return (
     <PageShell title="My listings" eyebrow="Seller workspace" action="Post waste">
       <div className="grid gap-3">

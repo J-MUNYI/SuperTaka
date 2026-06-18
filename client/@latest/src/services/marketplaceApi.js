@@ -146,6 +146,17 @@ export async function getListing(id) {
   }
 }
 
+export async function getMyListings() {
+  try {
+    const res = await request('/api/listings/my')
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return await res.json()
+  } catch (err) {
+    console.error('getMyListings failed:', err)
+    return { success: true, listings: [] }
+  }
+}
+
 // ── Express buyer interest ────────────────────────────
 export async function expressInterest(listingId, message = '') {
   try {
