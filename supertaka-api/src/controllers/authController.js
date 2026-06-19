@@ -32,18 +32,9 @@ export async function register(req, res, next) {
       role,
       businessName,
       businessType,
-      // Location from device GPS (frontend sends these)
       latitude,
       longitude,
     } = req.body
-
-    // Basic required field check
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Name, email and password are required.',
-      })
-    }
 
     // Check email not already taken
     const existing = await User.findOne({ email: email.toLowerCase().trim() })
@@ -98,14 +89,6 @@ export async function login(req, res, next) {
   try {
     const { email, password } = req.body
 
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email and password are required.',
-      })
-    }
-
-    // Find user — explicitly select password (it's hidden by default)
     const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password')
 
     if (!user || !(await user.comparePassword(password))) {

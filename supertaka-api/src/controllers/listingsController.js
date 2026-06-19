@@ -55,27 +55,11 @@ export async function createListing(req, res, next) {
       title, description, wasteType, aiSubCategory, aiPotentialUses, aiConfidence,
       quantity, unit, frequency,
       price, priceUnit, isNegotiable,
-      // Photos passed as array of {url, publicId} from prior classify-photo call
       photos,
-      // Location
       latitude, longitude,
       pickupAvailable, deliveryAvailable, deliveryRadius,
       expiresInDays,
     } = req.body
-
-    // Required fields
-    if (!title || !description || !wasteType || !quantity) {
-      return res.status(400).json({
-        success: false,
-        message: 'title, description, wasteType, and quantity are required.',
-      })
-    }
-    if (!latitude || !longitude) {
-      return res.status(400).json({
-        success: false,
-        message: 'Location (latitude/longitude) is required to post a listing.',
-      })
-    }
 
     const lat = parseFloat(latitude)
     const lng = parseFloat(longitude)
