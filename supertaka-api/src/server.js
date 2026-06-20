@@ -15,6 +15,7 @@ import impactRoutes from './routes/impact.js'
 import insightsRoutes from './routes/insights.js'
 import geocodingRoutes from './routes/geocoding.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
+import { getCacheStats } from './utils/aiClassifier.js'
 
 // ── Ensure critical environment variables are set ──────────────
 function assertRequiredEnv() {
@@ -158,6 +159,7 @@ app.get('/api/health', (req, res) => {
       state: states[dbState] || 'unknown',
       code: dbState,
     },
+    cache: getCacheStats(),
   })
 })
 

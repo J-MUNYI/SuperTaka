@@ -5,10 +5,34 @@
  * 1. Classify waste type from a description
  * 2. Classify waste from a photo URL
  * 3. Suggest potential buyers / uses
+ *
+ * Includes in-memory caching to reduce API costs and improve response times.
  */
 
 import { GoogleGenAI } from '@google/genai'
 import { GoogleGenerativeAI } from '@google/generative-ai'
+import crypto from 'crypto'
+
+const CACHE_TTL_MS = 60 * 60 * 1000 // 1 hour
+const cache = new Map()
+
+function getCacheKey(type, content) {
+  return `${type}:${crypto.createHash('sha256').update(content).digest('hex')}`
+}
+
+function getCached(key) {
+  const entry = cache.get(key)
+  if (!entry) return null
+  if (Date.now() > entry.expiresAt) {
+    cache.delete(key)
+    return null
+  }
+  return entry.data
+}
+
+function setCached(key, data) {
+  cache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS })
+}
 
 const ANTHROPIC_API = 'https://api.anthropic.com/v1/messages'
 const DEFAULT_PROVIDER = 'vertex'
@@ -34,6 +58,10 @@ const WASTE_TYPES = [
  * @returns {Promise<ClassificationResult>}
  */
 export async function classifyWasteFromText(description) {
+  const cacheKey = getCacheKey('text', description.trim().toLowerCase())
+  const cached = getCached(cacheKey)
+  if (cached) return cached
+
   const prompt = `You are SuperTaka AI, a waste classification system for Kenya's circular economy.
 
 A user has described their waste as: "${description}"
@@ -52,7 +80,9 @@ Classify this waste and respond ONLY with valid JSON matching this exact structu
 
 Only return the JSON object. No other text.`
 
-  return callAIProvider(prompt, null)
+  const result = await callAIProvider(prompt, null)
+  setCached(cacheKey, result)
+  return result
 }
 
 /**
@@ -81,7 +111,13 @@ Respond ONLY with valid JSON matching this exact structure:
 
 Only return the JSON object. No other text.`
 
-  return callAIProvider(prompt, photoUrl)
+  const cacheKey = getCacheKey('photo', `${photoUrl}:${hint}`)
+  const cached = getCached(cacheKey)
+  if (cached) return cached
+
+  const result = await callAIProvider(prompt, photoUrl)
+  setCached(cacheKey, result)
+  return result
 }
 
 /**
@@ -313,4 +349,12 @@ function mockClassification() {
     estimatedPriceRangeKES: { min: 0, max: 10, unit: 'per_kg' },
     buyerTypes: ['General recycler'],
   }
+}
+
+export function getCacheStats() {
+  return { size: cache.size, ttlMs: CACHE_TTL_MS }
+}
+
+export function clearCache() {
+  cache.clear()
 }
