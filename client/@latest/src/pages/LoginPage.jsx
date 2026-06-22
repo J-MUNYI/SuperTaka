@@ -146,8 +146,16 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [loginError, setLoginError] = useState('')
   const [errors, setErrors] = useState({})
+  const [passwordTouched, setPasswordTouched] = useState(false)
 
   const isSignUp = mode === 'signup'
+
+  const passwordRequirements = [
+    { label: 'At least 6 characters', test: password.length >= 6 },
+    { label: 'Contains a letter', test: /[a-zA-Z]/.test(password) },
+    { label: 'Contains a number', test: /\d/.test(password) },
+  ]
+  const passwordStrength = passwordRequirements.filter(r => r.test).length
 
   const validateForm = useCallback(() => {
     const currentErrors = {}
@@ -350,7 +358,7 @@ async function handleSubmit(e) {
           <BoxReveal boxColor='#97C459' duration={0.3}>
             <label className="mt-4 grid gap-2 text-sm font-medium text-white">
               Password
-              <span className="font-normal text-white/60">{isSignUp ? ' — min 6 characters' : ''}</span>
+              <span className="font-normal text-white/60">{isSignUp ? 'Secure password requirements' : ''}</span>
               <span className="relative block">
                 <LockKeyhole className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-mint" size={18} />
                 <input
@@ -358,6 +366,7 @@ async function handleSubmit(e) {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  onBlur={() => setPasswordTouched(true)}
                   placeholder={isSignUp ? 'Create a password' : 'Your password'}
                   required
                   minLength={isSignUp ? 6 : undefined}
@@ -372,6 +381,33 @@ async function handleSubmit(e) {
                 </button>
               </span>
               {errors.password && <p className="text-red-300 text-xs mt-1">{errors.password}</p>}
+              {isSignUp && passwordTouched && (
+                <div className="mt-2 space-y-1">
+                  <div className="flex gap-1">
+                    {[1, 2, 3].map((level) => (
+                      <div
+                        key={level}
+                        className={`h-1 flex-1 rounded-full transition-colors ${
+                          passwordStrength >= level ? (passwordStrength >= 2 ? 'bg-brand-mint' : passwordStrength === 1 ? 'bg-amber-400' : 'bg-red-400') : 'bg-white/20'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div className="text-[10px] text-white/60">
+                    {passwordStrength === 0 && 'Weak password'}
+                    {passwordStrength === 1 && 'Fair password'}
+                    {passwordStrength === 2 && 'Good password'}
+                    {passwordStrength === 3 && 'Strong password'}
+                  </div>
+                  <div className="text-[10px] text-white/60 mt-1">
+                    {passwordRequirements.map((req, i) => (
+                      <span key={i} className={req.test ? 'text-brand-mint' : 'text-white/40'}>
+                        {req.test ? '✓ ' : '○ '}{req.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </label>
           </BoxReveal>
 
