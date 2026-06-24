@@ -14,6 +14,7 @@ import listingsRoutes from './routes/listings.js'
 import impactRoutes from './routes/impact.js'
 import insightsRoutes from './routes/insights.js'
 import geocodingRoutes from './routes/geocoding.js'
+import smsRoutes from './routes/sms.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
 import { getCacheStats } from './utils/aiClassifier.js'
 
@@ -21,7 +22,7 @@ import { getCacheStats } from './utils/aiClassifier.js'
 function assertRequiredEnv() {
   const required = ['MONGODB_URI', 'JWT_SECRET']
   // Optional but recommended: OPENCAGE_API_KEY, CLOUDINARY_API_KEY/SECRET, ANTHROPIC_API_KEY, ...
-  const optional = ['CLIENT_URL', 'OPENCAGE_API_KEY', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']
+  const optional = ['CLIENT_URL', 'OPENCAGE_API_KEY', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET', 'GEMINI_API_KEY']
   const missingRequired = required.filter((k) => !process.env[k])
   if (missingRequired.length) {
     console.error(`❌ Missing required env vars: ${missingRequired.join(', ')}. Set these before starting.`)
@@ -169,6 +170,7 @@ app.use('/api/listings', listingsRoutes)
 app.use('/api/impact', impactRoutes)
 app.use('/api/insights', insightsRoutes)
 app.use('/api/geocoding', geocodingRoutes)
+app.use('/api/sms', smsRoutes)
 
 // ── 404 + Error handler ───────────────────────────────────────
 app.use(notFound)

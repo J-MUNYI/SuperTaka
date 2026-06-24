@@ -203,7 +203,7 @@ async function handleSubmit(e) {
           }).filter(([, v]) => v !== '')
         )
 
-        const res = await fetch(`${API_BASE}/api/auth/register`, {
+        const res = await fetch(`${API_BASE}/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',

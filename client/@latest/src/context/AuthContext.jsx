@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
     async function loadUser() {
       try {
         // Token is now in HTTP-only cookie, sent automatically with credentials
-        const res = await fetch(`${API_BASE}/api/auth/me`, {
+        const res = await fetch(`${API_BASE}/auth/me`, {
           credentials: 'include',
         })
         if (!res.ok) {
@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
 
   // ── Sign in ──────────────────────────────────────
   const signIn = useCallback(async (email, password) => {
-    const res = await fetch(`${API_BASE}/api/auth/login`, {
+    const res = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -61,7 +61,7 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     // Optional: call logout endpoint to clear server-side session
     try {
-      await fetch(`${API_BASE}/api/auth/logout`, {
+      await fetch(`${API_BASE}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
       })

@@ -47,7 +47,7 @@ export async function getListings(params = {}) {
   }
 
   try {
-    const res = await request('/api/listings?' + query.toString())
+    const res = await request('/listings?' + query.toString())
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch {
@@ -56,7 +56,7 @@ export async function getListings(params = {}) {
 }
 
 export async function updateUserLocation({ lat, lng }) {
-  const res = await request('/api/auth/update-location', {
+  const res = await request('/auth/update-location', {
     method: 'PATCH',
     body: JSON.stringify({ latitude: lat, longitude: lng }),
   })
@@ -79,7 +79,7 @@ export async function updateUserLocation({ lat, lng }) {
 }
 
 export async function geocodePlace(query) {
-  const res = await request(`/api/geocoding/forward?q=${encodeURIComponent(query)}`)
+  const res = await request(`/geocoding/forward?q=${encodeURIComponent(query)}`)
   const data = await res.json()
   if (!res.ok || !data.success) throw new Error(data.message || 'Location not found.')
   return data.location
@@ -88,7 +88,7 @@ export async function geocodePlace(query) {
 // ── Impact stats ────────────────────────────────────────
 export async function getImpactStats() {
   try {
-    const res = await request('/api/impact/stats')
+    const res = await request('/impact/stats')
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch {
@@ -119,7 +119,7 @@ export async function getInsights(params = {}) {
   })
 
   try {
-    const res = await request(`/api/insights?${query.toString()}`)
+    const res = await request(`/insights?${query.toString()}`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch {
@@ -137,7 +137,7 @@ export async function getInsights(params = {}) {
 // ── Single listing ─────────────────────────────────────
 export async function getListing(id) {
   try {
-    const res = await request(`/api/listings/${id}`)
+    const res = await request(`/listings/${id}`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch (err) {
@@ -148,7 +148,7 @@ export async function getListing(id) {
 
 export async function getMyListings() {
   try {
-    const res = await request('/api/listings/my')
+    const res = await request('/listings/my')
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch (err) {
@@ -160,7 +160,7 @@ export async function getMyListings() {
 // ── Express buyer interest ────────────────────────────
 export async function expressInterest(listingId, message = '') {
   try {
-    const res = await request(`/api/listings/${listingId}/interest`, {
+    const res = await request(`/listings/${listingId}/interest`, {
 
       method: 'POST',
       body: JSON.stringify({ message }),
@@ -175,7 +175,7 @@ export async function expressInterest(listingId, message = '') {
 // ── Auth: current user ─────────────────────────────────
 export async function getCurrentUser() {
   try {
-    const res = await request('/api/auth/me')
+    const res = await request('/auth/me')
     if (!res.ok) return null
     const data = await res.json()
     return data.success ? data.user : null
@@ -186,18 +186,34 @@ export async function getCurrentUser() {
 
 // ── Auth: login ────────────────────────────────────────
 export async function login(email, password) {
-  const res = await request('/api/auth/login', {
+  const res = await request('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })
   return res.json()
 }
 
-// ── Auth: register ─────────────────────────────────────
 export async function register(payload) {
-  const res = await request('/api/auth/register', {
+  const res = await request('/auth/register', {
     method: 'POST',
     body: JSON.stringify(payload),
+  })
+  return res.json()
+}
+
+// ── SMS ─────────────────────────────────────────────────────
+export async function sendSMS(message, recipients, senderId) {
+  const res = await request('/sms/send/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ message, recipients, senderId }),
+  })
+  return res.json()
+}
+
+export async function sendTestSMS(message, recipients, senderId) {
+  const res = await request('/sms/send/test', {
+    method: 'POST',
+    body: JSON.stringify({ message, recipients, senderId }),
   })
   return res.json()
 }

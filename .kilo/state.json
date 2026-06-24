@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-06-24T12:18:00Z",
+  "issues": [
+    {
+      "file": "supertaka-api/.env",
+      "line": 6,
+      "change": "Added database name 'supertaka' and query params to MONGODB_URI"
+    },
+    {
+      "file": "client/@latest/.env",
+      "line": 1,
+      "change": "Created file with VITE_API_BASE_URL"
+    },
+    {
+      "file": "client/@latest/src/context/AuthContext.jsx",
+      "lines": [18, 45, 64],
+      "change": "Fixed duplicate /api prefix in fetch paths"
+    },
+    {
+      "file": "client/@latest/src/services/marketplaceApi.js",
+      "lines": [178, 50, 59, 82, 91, 122, 140, 151, 163, 189, 197],
+      "change": "Fixed duplicate /api prefix in all request paths"
+    },
+    {
+      "file": "client/@latest/src/pages/LoginPage.jsx",
+      "line": 206,
+      "change": "Fixed duplicate /api prefix in register fetch"
+    }
+  ]
+}
