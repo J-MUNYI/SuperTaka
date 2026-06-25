@@ -66,7 +66,7 @@ export default function Navbar() {
               </div>
               <button
                 onClick={signOut}
-                className="flex items-center gap-1 text-xs text-brand-mint hover:text-white transition-colors"
+                className="flex items-center gap-3 text-xs text-brand-mint hover:text-white transition-colors"
                 title="Sign out"
               >
                 <LogOut size={14} />
