@@ -1,8 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@config "../tailwind.config.cjs";
+@import "tailwindcss";
+@reference "tailwindcss";
 
 @layer base {
   * {
@@ -24,19 +24,42 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-brand-dark text-brand-pale font-medium text-sm px-4 py-2 rounded-md border-none cursor-pointer transition-all duration-200 hover:bg-brand-light hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply font-medium text-sm px-4 py-2 rounded-md border-none cursor-pointer transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: #173404;
+    color: #EAF3DE;
+  }
+
+  .btn-primary:hover {
+    background-color: #3B6D11;
   }
 
   .btn-secondary {
-    @apply bg-transparent text-brand-light font-medium text-sm px-4 py-2 rounded-md border border-brand-leaf cursor-pointer transition-all duration-200 hover:bg-brand-pale active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply bg-transparent font-medium text-sm px-4 py-2 rounded-md border cursor-pointer transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    color: #3B6D11;
+    border-color: #97C459;
+  }
+
+  .btn-secondary:hover {
+    background-color: #EAF3DE;
   }
 
   .btn-accent {
-    @apply bg-brand-leaf text-brand-darkest font-medium text-sm px-4 py-2 rounded-md border-none cursor-pointer transition-all duration-200 hover:bg-brand-mint active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply font-medium text-sm px-4 py-2 rounded-md border-none cursor-pointer transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    background-color: #97C459;
+    color: #0D2606;
+  }
+
+  .btn-accent:hover {
+    background-color: #C0DD97;
   }
 
   .card-base {
-    @apply bg-white border border-brand-mint rounded-md p-4 transition-all duration-200 hover:border-brand-leaf hover:shadow-sm;
+    @apply bg-white rounded-md p-4 transition-all duration-200 hover:shadow-sm;
+    border: 1px solid #97C459;
+  }
+
+  .card-base:hover {
+    border-color: #639922;
   }
 
   .tag {
@@ -44,11 +67,23 @@
   }
 
   .tag-active {
-    @apply bg-brand-dark text-brand-pale;
+    @apply text-brand-pale;
+    background-color: #173404;
   }
 
   .input-base {
-    @apply w-full border border-brand-mint rounded-md px-3 py-2 text-sm bg-white text-brand-dark outline-none focus:border-brand-leaf focus:ring-1 focus:ring-brand-leaf transition-colors duration-150 placeholder:text-brand-accent/60;
+    @apply w-full rounded-md px-3 py-2 text-sm bg-white outline-none focus:ring-1 transition-colors duration-150;
+    border: 1px solid #97C459;
+    color: #173404;
+  }
+
+  .input-base:focus {
+    border-color: #97C459;
+    box-shadow: 0 0 0 1px rgba(151, 196, 89, 0.2);
+  }
+
+  .input-base::placeholder {
+    color: rgba(99, 153, 34, 0.6);
   }
 }
 

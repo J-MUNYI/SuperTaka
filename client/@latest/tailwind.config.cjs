@@ -46,15 +46,15 @@ module.exports = {
           '66%, 90%': { transform: 'translateX(-200%)' },
           '100%': { transform: 'translateX(0)' },
         },
-'soft-pulse': {
-           '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
-           '50%': { opacity: '1', transform: 'scale(1.04)' },
-         },
-         orbit: {
-           '0%': { transform: 'rotate(0deg)' },
-           '100%': { transform: 'rotate(360deg)' },
-         },
-       },
+        'soft-pulse': {
+          '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
+          '50%': { opacity: '1', transform: 'scale(1.04)' },
+        },
+        orbit: {
+          '0%': { transform: 'rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg)' },
+        },
+      },
     },
   },
   plugins: [],
