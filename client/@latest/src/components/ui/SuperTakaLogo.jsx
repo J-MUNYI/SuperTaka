@@ -54,7 +54,7 @@ export function SuperTakaAiGreenCap({ size = 28, className = '' }) {
   )
 }
 
-// Full “new” SuperTaka logo (attached svg): used in the hero/header spots
+//  SuperTaka logo 
 export function SuperTakaLogoFull({ className = '' }) {
   return (
     <img

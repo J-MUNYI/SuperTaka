@@ -1,0 +1,11 @@
+{
+  "root": "client/@latest",
+  "build": {
+    "env": {
+      "NODE_VERSION": "20"
+    },
+    "commands": {
+      "prebuild": "npm install"
+    }
+  }
+}
