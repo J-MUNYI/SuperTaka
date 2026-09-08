@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { counties, wasteTypes } from '../data/marketplace'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
 
 function authHeaders() {
   const token = localStorage.getItem('supertaka_token')
@@ -22,7 +22,7 @@ export default function InsightsPage() {
     if (selectedCounty) params.county = selectedCounty
     if (selectedType) params.type = selectedType
 
-    const res = await fetch(`${API_BASE}/api/insights?${new URLSearchParams(params)}`, {
+    const res = await fetch(`${API_BASE}/insights?${new URLSearchParams(params)}`, {
       headers: authHeaders(),
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)

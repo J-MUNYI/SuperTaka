@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAnimation, useInView } from 'motion/react'
 import { motion as Motion } from 'motion/react'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
 
 const BoxReveal = ({ children, width = 'fit-content', boxColor, duration, overflow = 'hidden', position = 'relative', className }) => {
   const mainControls = useAnimation()

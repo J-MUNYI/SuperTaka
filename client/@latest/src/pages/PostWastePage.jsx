@@ -3,7 +3,7 @@ import { Camera, CheckCircle2, MapPin, Sparkles, Truck, Loader2, AlertCircle } f
 import { wasteTypes } from '../data/marketplace'
 import { geocodePlace, updateUserLocation } from '../services/marketplaceApi'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
 
 function authHeaders() {
   const token = localStorage.getItem('supertaka_token')
@@ -99,7 +99,7 @@ export default function PostWastePage() {
     setAiLoading(true)
     setAiResult(null)
     try {
-      const res = await fetch(`${API_BASE}/api/listings/classify-text`, {
+      const res = await fetch(`${API_BASE}/listings/classify-text`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ description: `${title}. ${condition}. ${description}`.trim() }),
@@ -118,7 +118,7 @@ export default function PostWastePage() {
   async function handlePhotoUpload(files) {
     for (const file of files) {
       try {
-        const res = await fetch(`${API_BASE}/api/listings/classify-photo`, {
+        const res = await fetch(`${API_BASE}/listings/classify-photo`, {
           method: 'POST',
           headers: authHeaders(),
           body: (() => { const fd = new FormData(); fd.append('hint', title); fd.append('photo', file); return fd })(),
@@ -145,7 +145,7 @@ export default function PostWastePage() {
     try {
       const coords = locationCoords || await handleGeocodePickupLocation() || await getCurrentPosition()
 
-      const res = await fetch(`${API_BASE}/api/listings`, {
+      const res = await fetch(`${API_BASE}/listings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({

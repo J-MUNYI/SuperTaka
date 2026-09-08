@@ -3,7 +3,7 @@ import { ArrowUpRight, Camera, Loader2, Sparkles, TrendingUp } from 'lucide-reac
 import { aiInsights } from '../../data/marketplace'
 import { SuperTakaAiGreenCap } from '../ui/SuperTakaLogo'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
 
 function authHeaders() {
   const token = localStorage.getItem('supertaka_token')
@@ -80,7 +80,7 @@ export default function AiPanel({ listings = [], selectedFilters = [], topMatch,
       body.append('hint', selectedFilters.join(', ') || topMatch?.title || '')
       body.append('photo', file)
 
-      const res = await fetch(`${API_BASE}/api/listings/classify-photo`, {
+      const res = await fetch(`${API_BASE}/listings/classify-photo`, {
         method: 'POST',
         headers: authHeaders(),
         body,
